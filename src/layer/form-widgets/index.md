@@ -32,7 +32,7 @@ Here is an overview of widgets that are commonly used both in QGIS and the <Mobi
 | Text and HTML Widgets |[Informational Widgets](../info-widgets/) | ![Mergin Maps mobile app HTML and Text widgets in attributes form](./mobile-form-info-widgets.webp "Mergin Maps mobile app HTML and Text widgets in attributes form") |
 
 ::: warning Unsupported QGIS widgets
-<MainPlatformName /> does not support certain QGIS widgets, such as *Binary (BLOB)*, *Color*, *Json View*, *Unique values* or *Uuid generator*. 
+<MainPlatformName /> does not support certain QGIS widgets, such as *Binary (BLOB)*, *<NoSpellcheck id="Color" />*, *Json View*, *Unique values* or *Uuid generator*. 
 
 When setting up the attributes form, we recommend testing how the form behaves in the <MobileAppNameShort /> to ensure everything works as intended.
 :::
