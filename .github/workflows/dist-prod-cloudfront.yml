@@ -1,24 +1,11 @@
+# Update PROD docs s3 which is served by cloudfront
 name: Deploy to PROD cloudfront
 
-# Second prod target, alongside dist-prod.yml: the CloudFront distribution that
-# replaces the nginx "top-level proxy". Both run on the same release while the
-# migration is in flight -- dist-prod.yml keeps the legacy website-endpoint
-# bucket (main-merginmaps.docs, in the account being wound down) fed, this one
-# fills the new private bucket behind CloudFront.
-#
-# No stored AWS key: the role is assumed by OIDC federation. GitHub signs a
-# token describing this job, STS trades it for credentials that expire in an
-# hour. The trust policy matches the subject claim with StringLike against
-# "repo:MerginMaps/docs:ref:refs/tags/*", because a release-triggered run
-# carries ref = refs/tags/<tag> and the tag differs every time.
+# OIDC provider counterpart is configured to allow github token issued from any tag
 on:
-  # Creation of a release, not a pre-release. Same trigger as dist-prod.yml.
   release:
     types:
       - released
-  # Re-running a release deploy. This only works when dispatched from the tag:
-  # dispatching from a branch produces ref = refs/heads/<branch>, which the
-  # trust policy's refs/tags/* pattern does not match.
   workflow_dispatch:
 
 concurrency:
@@ -66,21 +53,12 @@ jobs:
         role-session-name: docs-prod-cloudfront-${{ github.run_id }}
         aws-region: eu-west-1
 
-    # Source is ./dist/docs, not ./dist: vitepress has outDir ../dist/docs, so
-    # the built site already sits one level down and the keys land at docs/**
-    # either way.
+    # Source is ./dist/docs, not ./dist: vitepress has outDir ../dist/docs
     - name: Copy files to the prod CloudFront content bucket
       run: |
         aws s3 sync ./dist/docs "s3://$BUCKET/docs/" --follow-symlinks --delete
 
-    # The /docs/* behaviour caches for an hour, so the sync alone is invisible.
-    # One path of the 1,000/month free allowance.
-    #
-    # The run blocks until the invalidation is Completed, so green means the new
-    # build is being served rather than merely uploaded. The waiter polls
-    # GetInvalidation every 20s up to 30 times -- 10 minutes, against a typical
-    # completion of well under one. A timeout fails the job but does not cancel
-    # the invalidation; it still completes on its own.
+    # Run cloudfront cache invalidation and wait for it
     - name: Invalidate the docs path
       run: |
         id=$(aws cloudfront create-invalidation \
