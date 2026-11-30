@@ -39,7 +39,7 @@ It is not possible to change the username. If you wish to use a different userna
 
 The username cannot be changed. If you need to use a different username, you will have to create a new account.
 
-**If you are a contributor to a workspace, but do not own a workspace:**
+**If you do not own a workspace:**
 1. Create a new <MainPlatformName /> account with the username of your choice
 2. Make a list of workspaces/projects you have access to with your original account
 3. Notify the *admins* or *owners* of the relevant workspaces about this change.
@@ -86,3 +86,9 @@ Check your spam folder if the email with password reset link does not appear in 
 If that's not the case, please contact <MerginMapsEmail id="support" /> to resolve this issue.
 :::
    
+## Locked account after failed login
+To protect against brute-force password guessing, <MainPlatformName /> temporarily locks your account after 5 unsuccessful sign-in attempts.
+
+If this happens, you will receive an email with a link to restore your account. 
+
+The account is locked for 5 minutes initially. However, if incorrect credentials are entered repeatedly after the account is restored, it will be locked for 1 hour.

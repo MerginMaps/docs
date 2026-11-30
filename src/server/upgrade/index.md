@@ -14,75 +14,301 @@ Make sure to always back up your database data before doing a migration.
 
 [[toc]]
 
+## From 2026.10.x to 2026.11.x {#migration-guide-from-2025-7-x-to-2026-11-x}
+
+<MigrationType type="EE" />
+
+The <EnterprisePlatformName /> 2026.11.x does not require any changes to the database schema. This release only contains security upgrades of the stack and images.
+
+Perform the migration:
+
+1. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/deployment" desc="deployment folder" /> and open the `/enterprise` folder.
+   ```bash    
+    $ cd server/deployment/enterprise
+   ```
+
+2. Adapt your existing `docker-compose.yml` file to the new version.
+
+    - Upgrade the image tags of the server-related containers to the latest version tag `2026.11.1` in `docker-compose.yml`.
+    - Pin `redis` image version to `redis:8.10.3` in `docker-compose.yml`.
+    - Upgrade `proxy` image version to `nginx/nginx-unprivileged:1.30.7` in `docker-compose.yml`.
+    - Upgrade `nginx` image version to `nginx/nginx-unprivileged:1.30.7` in `docker-compose.maps.yml`.
+
+    These are the most important changes, but the new version may contain other changes too.
+
+## From 2025.7.x to 2026.11.x (CE) {#migration-guide-from-2025-7-x-to-2026-11-x-ce}
+
+<MigrationType type="CE" />
+
+Perform the migration:
+
+1. Upgrade PostgreSQL to version 17.
+   - When you are going to upgrade PostgreSQL, make sure you back up your database before proceeding.
+    
+    ```bash
+    # Stop services so they do not handle any traffic
+    docker compose stop server celery-beat celery-worker web proxy
+    # Dump the existing database
+    docker exec merginmaps-db pg_dump -U postgres -Fc postgres > mergin-pg14.dump
+
+    # Stop all services
+    docker compose -f docker-compose.yml down
+
+    # Move the data directory to a PostgreSQL 14 backup folder
+    mv mergin_db mergin_db-pg14
+
+    # Change version of db container to Postgres 17 in docker compose file
+    #db:
+    #    image: postgres:17
+
+    # Start the database container
+    docker compose -f docker-compose.yml up -d db
+    # Restore your data to the new PostgreSQL 17 database
+    docker exec -i merginmaps-db pg_restore -U postgres -d postgres < mergin-pg14.dump
+    ```
+
+2. Stop your running docker containers
+   ```bash
+    $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
+   ```
+
+3. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/deployment" desc="deployment folder" /> and open the `/community` folder.
+   ```bash    
+    $ cd server/deployment/community
+   ```
+
+4. Adapt your existing `docker-compose.yml` file to the new version.
+
+    - Upgrade the image tags of the server-related containers to the latest version tag `2026.11.1` in `docker-compose.yml`.
+    - Upgrade `redis` image version to `redis:8.10.3` in `docker-compose.yml`.
+    - Upgrade `proxy` image version to `nginx/nginx-unprivileged:1.30.7` in `docker-compose.yml`.
+
+    These are the most important changes, but the new version may contain other changes too.
+
+5. Double-check that the following environment variable is available and filled in the `.prod.env` environment file. If not, add it.
+    ```bash
+    # Generate a hash string using the following command (or similar):
+    # LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32; echo
+    # Add the content to the .prod.env file
+    SECURITY_UNLOCK_SALT='<YOUR STRONG HASH>'
+    ```
+
+6. Start up your docker containers
+    ```bash
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
+    ```
+
+7. This release of the <MainPlatformName /> server removes a redundant database migration. If your database still references it, remove the reference directly from the `alembic_version` table, either with `psql` or in your favourite PostgreSQL client:
+    ```bash
+    $ docker exec merginmaps-db psql -U postgres -c "DELETE FROM alembic_version WHERE version_num='35af0c8be41e';"
+    ```
+
+8. Check that you are on the correct database migration version `b9ec9ab6694f`.
+    ```bash
+    $ docker exec merginmaps-server flask db current
+    INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    b9ec9ab6694f
+    ```
+    - If you do not see the version numbers at all, run the following commands:
+    ```bash
+    $ docker exec merginmaps-server flask db stamp b9ec9ab6694f
+    ```
+
+9. Run the database migration:
+
+    ```bash
+    $ docker exec merginmaps-server flask db upgrade head
+    ```
+
+## From 2025.7.x to 2026.10.x {#migration-guide-from-2025-7-x-to-2026-10-x}
+
+<MigrationType type="EE" />
+
+Mergin Maps EE Docker images are now available in a private Docker Hub repository. Previous versions were also available in the Amazon ECR registry, but images starting with version `2026.10.1` are no longer published there. If you do not have access to the Docker Hub repository, contact [support](https://support.merginmaps.com/new-ticket).
+
+Perform the migration:
+
+1. Upgrade PostgreSQL to version 17.
+   - If you are going to upgrade PostgreSQL, make sure you back up your database before proceeding.
+    
+    ```bash
+    # Stop services so they do not handle any traffic
+    docker compose stop server celery-beat celery-worker web proxy
+    # Dump the existing database
+    docker exec merginmaps-db pg_dump -U postgres -Fc postgres > mergin-pg14.dump
+
+    # Stop all services
+    docker compose -f docker-compose.yml down
+
+    # Move the data directory to a PostgreSQL 14 backup folder
+    mv mergin-db-enterprise mergin-db-enterprise-pg14
+
+    # Change version of db container to Postgres 17 in docker compose file
+    #db:
+    #    image: postgres:17
+
+    # Start the database container
+    docker compose -f docker-compose.yml up -d db
+    # Restore your data to the new PostgreSQL 17 database
+    docker exec -i merginmaps-db pg_restore -U postgres -d postgres < mergin-pg14.dump
+    ```
+
+2. Stop your running docker containers
+   ```bash
+    $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
+   ```
+3. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.10.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.10.1/deployment" desc="deployment folder" /> and open the `/enterprise` folder.
+   ```bash    
+    $ cd server/deployment/enterprise
+   ```
+    
+
+4. Adapt your existing `docker-compose.yml` and `docker-compose.maps.yml` (if your server has maps enabled) files to the new version.
+
+    - Upgrade the image tags of the server-related containers to the latest version tag `2026.10.1` in `docker-compose.yml`.
+    - Upgrade the image tags of `qgis` to the `2026.4.0` image tag and `qgis-extractor` to the `2026.4.1` image tag in `docker-compose.maps.yml`.
+    - Add new environment variables to the `mergin-qgis` container in `docker-compose.maps.yml`:
+    ```bash
+    - QGIS_SERVER_SERVICE_URL=http://localhost:5555
+    - QGIS_SERVER_API_WFS3_ROOT_PATH=/wfs3
+    ```
+5. Double-check that the following environment variable is available and filled in the `.prod.env` environment file. If not, add it.
+    ```bash
+    # Generate a hash string using the following command (or similar):
+    # LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32; echo
+    # Add the content to the .prod.env file
+    SECURITY_UNLOCK_SALT='<YOUR STRONG HASH>'
+    ```
+6. This version of the server provides audit logs. To enable or disable the collection of audit logs, use the following variable in the `.prod.env` environment file.
+    ```bash
+    AUDIT_LOGS_ENABLED=True # False to disable
+    ```
+7. This version of the server supports [caching](../environment/#caching) in a separate Redis database. Double-check that the following environment variable is available and filled in the `.prod.env` environment file. If not, add it.
+    ```bash
+    REDIS_URL=redis://merginmaps-redis:6379/1
+    ```
+8.  Double-check that the following maps-related environment variables are available and filled in the `.prod.env` environment file. If not, add them with the proper values.
+    ```bash
+    # Enable/disable generating OGC API links for projects
+    OGC_API_ENABLED=True # False to disable
+    # Enable/disable map sharing for projects
+    MAPS_SHARING_ENABLED=True # False to disable
+    # Support for multiple background map alternatives
+    VECTOR_TILES_LIGHT_STYLE_URL=https://tiles.merginmaps.com/styles/light.json
+    VECTOR_TILES_DARK_STYLE_URL=https://tiles.merginmaps.com/styles/dark.json
+    ```
+9.  If you are using any top proxy settings and maps are enabled in your server, pay attention to update your proxy settings to allow embedding of maps by changing the `Content-Security-Policy` header for the `/maps/embed` path. Add the following lines to <GitHubRepo id="MerginMaps/server/blob/master/deployment/common/ssl-proxy.conf" desc="ssl-proxy.conf" />:
+    ```bash
+    location ^~ /maps/embed/ {
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Host $http_host;
+        proxy_redirect off;
+        proxy_pass http://app_server;
+
+        proxy_hide_header X-Frame-Options;
+        proxy_hide_header Content-Security-Policy;
+        add_header Content-Security-Policy "frame-ancestors *;" always;
+    }
+    ```
+
+    - If you have enabled OGC API with the `OGC_API_ENABLED` variable and want to integrate it with other web clients, allow CORS for the `/v2/ogc` endpoint in your proxy. An example can be found in the related section of <GitHubRepo id="MerginMaps/server/blob/master/deployment/common/ssl-proxy.conf" desc="ssl-proxy.conf" />.
+
+10. Start up your docker containers
+    ```bash
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
+    $ docker compose -f docker-compose.maps.yml up -d # when maps are enabled
+    ```
+11. This release of the <MainPlatformName /> server removes a redundant database migration. If your database still references it, remove the reference directly from the `alembic_version` table, either with `psql` or in your favourite PostgreSQL client:
+    ```bash
+    $ docker exec merginmaps-db psql -U postgres -c "DELETE FROM alembic_version WHERE version_num='35af0c8be41e';"
+    ```
+12. If you do not have `map_overview` table in your database, run the following commands to create it by running commands in postgres container or in any postgres client (PgAdmin, etc.) connected to your database:
+    ```bash
+    $ docker exec -it merginmaps-db bash
+    $ psql -U postgres
+    ```
+
+    Run following SQL for creating the `map_overview` table and its indexes:
+
+    ```sql
+    BEGIN;
+
+    CREATE SEQUENCE IF NOT EXISTS public.map_overview_id_seq;
+    
+    CREATE TABLE IF NOT EXISTS public.map_overview
+    (
+        id              INTEGER           NOT NULL DEFAULT nextval('map_overview_id_seq'::regclass),
+        project_id      UUID              NOT NULL,
+        version         INTEGER,
+        config          JSON,
+        error           CHARACTER VARYING,
+        data_location   CHARACTER VARYING,
+        qgis_file       CHARACTER VARYING,
+        created_at      TIMESTAMP WITHOUT TIME ZONE DEFAULT now(),
+
+        CONSTRAINT pk_map_overview
+            PRIMARY KEY (id, project_id),
+
+        CONSTRAINT fk_map_overview_project_id_project
+            FOREIGN KEY (project_id)
+            REFERENCES public.project (id)
+            ON DELETE CASCADE,
+
+        CONSTRAINT uq_map_overview_data_location
+            UNIQUE (data_location)
+    );
+
+    CREATE INDEX IF NOT EXISTS ix_map_overview_project_id
+        ON public.map_overview (project_id ASC NULLS LAST);
+
+    CREATE INDEX IF NOT EXISTS ix_map_overview_version
+        ON public.map_overview (version ASC NULLS LAST);
+
+    CREATE INDEX IF NOT EXISTS ix_map_overview_created_at
+        ON public.map_overview (created_at ASC NULLS LAST);
+
+    COMMIT;
+    ```
+
+    If this table is missing, the migrations in the next step will fail.
+
+13. Check that you are on the correct database migration versions (`c40e5e645b57`, `b9ec9ab6694f`).
+    ```bash
+    $ docker exec merginmaps-server flask db current
+    INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+    INFO  [alembic.runtime.migration] Will assume transactional DDL.
+    c40e5e645b57
+    b9ec9ab6694f
+    ```
+    - If you do not see the version numbers at all, run the following commands:
+    ```bash
+    $ docker exec merginmaps-server flask db stamp c40e5e645b57
+    $ docker exec merginmaps-server flask db stamp b9ec9ab6694f
+    ```
+14. Run the database migration:
+
+    ```bash
+    $ docker exec merginmaps-server flask db upgrade community@head
+    $ docker exec merginmaps-server flask db upgrade enterprise@head
+    ```
+
+    ::: tip New database schema
+    This will create a new database schema `audit`. If the application connects to the database as a different PostgreSQL user (not the owner of the tables), you will need to grant this user `USAGE` on the new schema and `SELECT` on its tables. Do not forget to also grant `EXECUTE` on the functions `ensure_log_partitions(integer)` and `before_insert_log()`.
+    :::
+
 ## From 2025.5.x to 2025.7.x {#migration-guide-from-2025-5-x-to-2025-7-x}
 
 <MigrationType type="EE" />
 
 Perform the migration:
 
-0. Fix table - migration from old to new MM version
- 
-  ```bash
-      $ docker ps -a | grep postgres
-  ```
-              2b261cd55de2   postgres:14   "docker-entrypoint.s…"   4 weeks ago   Up About a minute  5432/tcp  merginmaps-db
-
-  ```bash
-      $ docker exec -it  2b261cd55de2 bash
-  ```
-  ```bash
-       psql -U postgres
-  ```
-
-  ```bash
-        select * from project;
-  ```
-  ```bash
-       BEGIN;
-
-       CREATE SEQUENCE IF NOT EXISTS public.map_overview_id_seq;
-
-       CREATE TABLE IF NOT EXISTS public.map_overview
-       (
-           id              INTEGER           NOT NULL DEFAULT nextval('map_overview_id_seq'::regclass),
-           project_id      UUID              NOT NULL,
-           version         CHARACTER VARYING,
-           config          JSON,
-           data_location   CHARACTER VARYING,
-           qgis_file       CHARACTER VARYING,
-
-           CONSTRAINT pk_map_overview
-               PRIMARY KEY (id, project_id),
-
-           CONSTRAINT fk_map_overview_project_id_project
-               FOREIGN KEY (project_id)
-               REFERENCES public.project (id)
-               ON DELETE CASCADE
-       );
-
-       CREATE INDEX IF NOT EXISTS ix_map_overview_project_id
-           ON public.map_overview (project_id ASC NULLS LAST);
-
-       CREATE INDEX IF NOT EXISTS ix_map_overview_version
-           ON public.map_overview (version ASC NULLS LAST);
-
-       COMMIT;
-   ```
-
-   ```bash
-          select * from map_overview;
-   ```
-         id | project_id | version | config | data_location | qgis_file
-        ----+------------+---------+--------+---------------+-----------
-        (0 rows)
-
-
 1. Stop your running docker containers
-
    ```bash
     $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
    ```
-2. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/master/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/master/deployment" desc="deployment folder" /> and open `/enterprise` folder.
+2. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2025.7.3-ee/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/2025.7.3-ee/deployment" desc="deployment folder" /> and open `/enterprise` folder.
    ```bash    
     $ cd server/deployment/enterprise
    ```
@@ -112,8 +338,8 @@ You can also clean the following variables from `.prod.env`:
 
 6. Start up your docker containers
    ```bash
-    $ docker compose -f docker-compose.yml -d up # or similarly, based on your deployment
-    $ docker compose -f docker-compose.maps.yml -d up # or similarly, based on your deployment
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
+    $ docker compose -f docker-compose.maps.yml up -d # or similarly, based on your deployment
    ```
 7. Check that you are on correct database migration versions (`6cb54659c1de`, `e95d051969ce`).
     ```bash
@@ -129,7 +355,51 @@ You can also clean the following variables from `.prod.env`:
     $ docker exec merginmaps-server flask db stamp 6cb54659c1de
     $ docker exec merginmaps-server flask db stamp e95d051969ce
     ```
-8. Run the database migration:
+
+8. If you do not have `map_overview` table in your database, run the following commands to create it by running commands in postgres container or in any postgres client (PgAdmin, etc.) connected to your database:
+    ```bash
+    $ docker exec -it merginmaps-db bash
+    $ psql -U postgres
+    ```
+
+    Run following SQL for creating the `map_overview` table and its indexes:
+
+    ```sql
+    BEGIN;
+
+    CREATE SEQUENCE IF NOT EXISTS public.map_overview_id_seq;
+
+    CREATE TABLE IF NOT EXISTS public.map_overview
+    (
+        id              INTEGER           NOT NULL DEFAULT nextval('map_overview_id_seq'::regclass),
+        project_id      UUID              NOT NULL,
+        version         CHARACTER VARYING,
+        config          JSON,
+        data_location   CHARACTER VARYING,
+        qgis_file       CHARACTER VARYING,
+
+        CONSTRAINT pk_map_overview
+            PRIMARY KEY (id, project_id),
+
+        CONSTRAINT fk_map_overview_project_id_project
+            FOREIGN KEY (project_id)
+            REFERENCES public.project (id)
+            ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS ix_map_overview_project_id
+        ON public.map_overview (project_id ASC NULLS LAST);
+
+    CREATE INDEX IF NOT EXISTS ix_map_overview_version
+        ON public.map_overview (version ASC NULLS LAST);
+
+    COMMIT;
+   ```
+
+If this table is missing, the migrations in the next step will fail.
+
+9. Run the database migration:
+
     ```bash
     $ docker exec merginmaps-server flask db upgrade community@b9ec9ab6694f
     $ docker exec merginmaps-server flask db upgrade enterprise@c40e5e645b57
@@ -145,7 +415,7 @@ Perform the migration:
    ```bash
     $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
    ```
-2. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/master/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/master/deployment" desc="deployment folder" /> and open `/community` folder.
+2. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2025.7.3/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/2025.7.3/deployment" desc="deployment folder" /> and open `/community` folder.
    ```bash    
     $ cd server/deployment/community
    ```
@@ -158,7 +428,7 @@ Perform the migration:
 You can also disable this persistence in <GitHubRepo id="MerginMaps/server/blob/master/deployment/community/docker-compose.yml" desc="docker-compose.yml" /> `server` service definition.
 6. Start up your docker containers
    ```bash
-    $ docker compose -f docker-compose.yml -d up # or similarly, based on your deployment
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
    ```
 7. Check that you are on correct database migration versions (`ba5051218de4`).
     ```bash
@@ -190,7 +460,7 @@ Perform the migration:
    ```bash
     $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
    ```
-2. Please clone or pull the <GitHubRepo id="MerginMaps/server/blob/master/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/master/deployment" desc="deployment folder" />
+2. Please clone or pull the <GitHubRepo id="MerginMaps/server/blob/2025.5.1/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/2025.5.1/deployment" desc="deployment folder" />
    ```bash    
     $ cd server/deployment/enterprise
    ```
@@ -203,7 +473,7 @@ Perform the migration:
 You can also disable this persistence in <GitHubRepo id="MerginMaps/server/blob/master/deployment/enterprise/docker-compose.yml" desc="docker-compose.yml" /> `server` service definition.
 6. Start up your docker containers
    ```bash
-    $ docker compose -f docker-compose.yml -d up # or similarly, based on your deployment
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
    ```
 7. Check that you are on correct database migration versions (`5ad13be6f7ef`, `819e6b20ee93`).
     ```bash
@@ -241,7 +511,7 @@ To enable Single Sign-On for your server, follow the instructions in [Deployment
 Release 2025.3.x brings some changes on <MainPlatformName /> docker compose orchestration deployment procedure.
 :::
 
-Get the latest <GitHubRepo id="MerginMaps/server/blob/master/deployment/enterprise/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2025.3.0`.
+Get the latest <GitHubRepo id="MerginMaps/server/blob/2025.3.2/deployment/enterprise/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2025.3.0`.
 Perform the migration:
 
 1. Stop your running docker containers
@@ -249,7 +519,7 @@ Perform the migration:
     $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
     # INFO: After shutdown update the docker-compose.yml file to latest release
    ```
-2. Please clone the <GitHubRepo id="MerginMaps/server/blob/master/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/master/deployment/" desc="deployment folder" />
+2. Please clone the <GitHubRepo id="MerginMaps/server/blob/2025.3.2/" desc="server repository" /> or download <GitHubRepo id="MerginMaps/server/blob/2025.3.2/deployment/" desc="deployment folder" />
    ```bash    
     $ cd server/deployment/enterprise
    ```
@@ -260,8 +530,8 @@ Perform the migration:
    ```
 4. Start up your docker containers
    ```bash
-    $ docker compose -f docker-compose.yml -d up # or similarly, based on your deployment
-    $ docker compose -f docker-compose.maps.yml -d up # If you want to deploy webmaps stack
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
+    $ docker compose -f docker-compose.maps.yml up -d # If you want to deploy webmaps stack
    ```
 5. Check that you are on correct versions (`ba5051218de4`, `ba5ae5972c4a`).
     ```bash
@@ -283,19 +553,19 @@ Perform the migration:
     $ docker exec merginmaps-server flask db upgrade enterprise@819e6b20ee93
     ```
 
-<br>
-
 ## From 2024.2.x to 2025.2.x (CE) {#migration-guide-from-2024-2-x-to-2025-2-x-ce}
 
 ::: tip Before you upgrade!
 Release 2025.2.x brings significant changes on <MainPlatformName /> docker compose orchestration infrastructure.
 
 Previous individual `server` container is replaced by 3 service dedicated containers that split the core components of <MainPlatformName />, `server-gunicorn` the app, `celery-beat` Celery task scheduler and `celery-worker` a dedicated worker container for Celery tasks.
+
+The proxy container now uses a new nginx image, and its default port has changed to 8080.
 :::
 
 <MigrationType type="CE" />
 
-Get the latest <GitHubRepo id="MerginMaps/server/blob/master/deployment/community/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2025.2.2`.
+Get the latest <GitHubRepo id="MerginMaps/server/blob/2025.2.3/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2025.2.2`.
 Perform the migration:
 
 1. Stop your running docker containers
@@ -304,7 +574,7 @@ Perform the migration:
     # INFO: After shutdown update the docker-compose.yml file to latest release
     ```
 
-2. Double check if below environment variables are available and filled in `.prod.env` environment file. If not, add them.   
+2. Double check if below environment variables are available and filled in `.prod.env` environment file. If not, add them.
     ```bash
     SECURITY_EMAIL_SALT='<YOUR STRONG HASH>'
     SECURITY_BEARER_SALT='<YOUR STRONG HASH>'
@@ -320,7 +590,7 @@ Perform the migration:
 
    - After this you can start the new containers
     ```bash
-    $ docker compose -f docker-compose.yml -d up # or similarly, based on your deployment
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
     ```
 
 4. Check that you are on correct versions (`35af0c8be41e`, `a5d4defded55`).
@@ -353,7 +623,7 @@ Previous individual `server` container is replaced by 3 service dedicated contai
 
 <MigrationType type="EE" />
 
-Get the latest <GitHubRepo id="MerginMaps/server/blob/master/deployment/enterprise/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2025.2.0`.
+Get the <GitHubRepo id="MerginMaps/server/blob/2025.2.3/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2025.2.0`.
 Perform the migration:
 
 1. Stop your running docker containers and build the new images
@@ -378,7 +648,7 @@ Perform the migration:
 
    - After this you can start the new containers
     ```bash
-    $ docker compose -f docker-compose.yml -d up # or similarly, based on your deployment
+    $ docker compose -f docker-compose.yml up -d # or similarly, based on your deployment
     ```
 
 4. Check that you are on correct versions (`07f2185e2428`, `df5b4efdae7b`).
@@ -405,7 +675,7 @@ Perform the migration:
 
 ## From 2024.3.x to 2024.4.x {#migration-guide-from-2024-3-x-to-2024-4-x}
 
-Get the latest <GitHubRepo id="MerginMaps/server/blob/master/deployment/enterprise/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2024.4.0`.
+Update docker images in `docker-compose.yml` to version `2024.4.0`.
 Perform the migration:
 
 <MigrationType type="EE" />
@@ -437,7 +707,7 @@ Perform the migration:
 
 ## From 2024.2.x to 2024.3.x {#migration-guide-from-2024-2-x-to-2024-3-x}
 
-Get the latest <GitHubRepo id="MerginMaps/server/blob/master/deployment/enterprise/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2024.3.0`.
+Update docker images in `docker-compose.yml` to version `2024.3.0`.
 Perform the migration:
 
 <MigrationType type="EE" />
@@ -468,7 +738,7 @@ Perform the migration:
 
 ## From 2023.6.1 to 2024.2.x (CE) {#migration-guide-from-2023-6-1-to-2024-2-x-ce}
 
-Get the latest <GitHubRepo id="MerginMaps/server/blob/master/deployment/community/docker-compose.yml" desc="docker-compose file" />  or update docker images manually.
+Get the <GitHubRepo id="MerginMaps/server/blob/2024.2.2/docker-compose.yml" desc="docker-compose file" />  or update docker images manually.
 
 <MigrationType type="CE" />
 Update image to `2024.2.2` and perform the migration:
@@ -533,7 +803,7 @@ Update image to `2024.2.1` and perform the migration:
 
 -----
 
-Get the latest <GitHubRepo id="MerginMaps/server/blob/master/deployment/community/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2023.6.1`.
+Get the latest <GitHubRepo id="MerginMaps/server/blob/2023.6.1/docker-compose.yml" desc="docker-compose file" />  or update docker images manually to version `2023.6.1`.
 Perform the migration:
 
 <MigrationType type="CE" />
@@ -604,7 +874,7 @@ In case you do not need your previous data, we advise to start with [clean deplo
  3. Backup your database ⚠️
 
 ```bash
-$ docker exec mergin-db pg_dump -U postgres -Fc postgres > pg_backup.dump
+$ docker exec merginmaps-db pg_dump -U postgres -Fc postgres > pg_backup.dump
 ```
 
  4. Stop all running <MainPlatformName /> services (from project root folder)

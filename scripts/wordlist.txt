@@ -7,6 +7,7 @@ ArcMap
 Android
 ArcGIS
 ArcSDE
+Avenza
 AWS
 Basemap
 Basemaps
@@ -21,10 +22,12 @@ CPUs
 Consulting's
 CRS
 CSRF
+CORS
 CSV
 CharlieColleague
 DAF
 DateTime
+DOI
 DOP
 ECW
 ECR
@@ -55,6 +58,7 @@ Geomax
 GEOS
 GeoPackage
 GeoPackages
+Georeferenced
 Geotagging
 GeoTIFF
 GeoPDF
@@ -76,10 +80,12 @@ Integration
 Integrations
 JPG
 KML
+KMZ
 Lebefure
 Leica
 LGPL
 LGPLv
+LineString
 LTR
 Lutra
 Lutra's
@@ -102,6 +108,7 @@ MultiPolygon
 NDK
 NMEA
 NTRIP
+OAPIF
 OGC
 OGR
 Ok
@@ -120,6 +127,7 @@ PNG
 PR
 PROJ
 Peatlands
+PgAdmin
 Pixelated
 PostGIS
 PostgreSQL
@@ -143,6 +151,7 @@ QwantResearch
 Recentre
 RTK
 SDK
+Skadi
 SLA
 SMTP
 SQLAlchemy
@@ -157,6 +166,7 @@ SLYR
 SSL
 Survey123
 TCP
+TerraGo
 TLS
 Transifex
 Trialing
@@ -178,6 +188,7 @@ WMS
 WMTS
 Workspaces
 XYZ
+Zenodo
 api
 aws
 backend
@@ -197,6 +208,7 @@ conf
 config
 conformant
 crosshairs
+csv
 cybersecurity
 dataset
 datasets
@@ -210,8 +222,11 @@ frontend
 gdal
 geo
 geoid
+georeferenced
+geospatial
 github
 gpkg
+gpx
 hotline
 html
 http
@@ -227,6 +242,7 @@ jpeg
 jpg
 js
 json
+kml
 libexpat
 libspatialindex
 libtasn
@@ -251,8 +267,11 @@ orchestrator
 osm
 pbf
 peatlands
+picklist
 pixelated
+placemarks
 png
+postgres
 predefine
 predefined
 prefetch
@@ -283,6 +302,7 @@ shapefile
 shapefiles
 spatialindex
 spatialite
+sql
 sqlite
 ssl
 SSL
@@ -318,7 +338,6 @@ OIDC
 SSO
 Ory
 Polis
-SAML
 yaml
 pre
 env
@@ -329,3 +348,10 @@ DOM
 CDN
 submodules
 JavaScript
+EOS
+Skadi
+TCP
+APA
+BibTeX
+geolocation
+GeoParquet
