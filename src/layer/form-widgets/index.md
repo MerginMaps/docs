@@ -12,7 +12,9 @@ Here is an overview of widgets that are commonly used both in QGIS and the <Mobi
 :bulb: These widgets can be explored in this project: <MerginMapsProject id="documentation/form-widgets" />.
 :::
 
-|QGIS widget  | Description  |<div style="width:300px">Preview in <MobileAppName /> </div> |
+## QGIS widgets
+
+| Widget  | Description  |<div style="width:300px">Preview in <MobileAppName /> </div> |
 |:---:|:---:|:---:|
 |Text Edit  |[Text](../text)   | ![Mergin Maps mobile app text field form](./mobile-form-text-preview.jpg "Mergin Maps mobile app text field form") |
 |Text Edit  |[Multiline Text](../text#multiline-text)   | ![Mergin Maps mobile app text field form](./mobile-form-text-multiline-preview.jpg "Mergin Maps mobile app text field form") |
@@ -28,3 +30,15 @@ Here is an overview of widgets that are commonly used both in QGIS and the <Mobi
 |Attachment   |[Photos from device's camera or gallery](../photos) | ![Mergin Maps mobile app attachment field form](./mobile-form-photo-preview.jpg "Mergin Maps mobile app attachment field form")  ![Mergin Maps mobile app attachment field form](./mobile-form-photo-preview2.jpg "Mergin Maps mobile app attachment field form")  |
 |Relations - Gallery |[Multiple photos from device's camera or gallery](../photos/#how-to-attach-multiple-photos-to-one-feature) | ![Mergin Maps mobile app multiple photos attributes form](./mobile-form-multiple-photo-preview.jpg "Mergin Maps mobile app multiple photos attributes form") |
 | Text and HTML Widgets |[Informational Widgets](../info-widgets/) | ![Mergin Maps mobile app HTML and Text widgets in attributes form](./mobile-form-info-widgets.webp "Mergin Maps mobile app HTML and Text widgets in attributes form") |
+
+::: warning Unsupported QGIS widgets
+<MainPlatformName /> does not support certain QGIS widgets, such as *Binary (BLOB)*, *Color*, *Json View*, *Unique values* or *Uuid generator*. 
+
+When setting up the attributes form, we recommend testing how the form behaves in the <MobileAppNameShort /> to ensure everything works as intended.
+:::
+
+## Mergin Maps widgets
+
+| Widget  | Description  |<div style="width:300px">Preview in <MobileAppName /> </div> |
+|:---:|:---:|:---:|
+| Signature |[Signature](../signature)   | ![Mergin Maps mobile app text field form](./mobile-form-text-preview.jpg "Mergin Maps mobile app text field form") |
