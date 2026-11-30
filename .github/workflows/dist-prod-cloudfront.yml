@@ -1,4 +1,4 @@
-name: Deploy PROD lara
+name: Deploy to PROD cloudfront
 
 # Second prod target, alongside dist-prod.yml: the CloudFront distribution that
 # replaces the nginx "top-level proxy". Both run on the same release while the
@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: dist-prod-lara-${{ github.ref }}
+  group: dist-prod-cloudfront-${{ github.ref }}
   cancel-in-progress: true
 
 # id-token is what lets the job request the OIDC token. Naming any permission
@@ -32,7 +32,7 @@ permissions:
   contents: read
 
 jobs:
-  deploy_prod_lara:
+  deploy_prod_cloudfront:
     runs-on: ubuntu-latest
     env:
       AWS_ROLE: arn:aws:iam::407067881759:role/ltr-prod-ew1-service-website-docs-ci
@@ -63,7 +63,7 @@ jobs:
       uses: aws-actions/configure-aws-credentials@v4
       with:
         role-to-assume: ${{ env.AWS_ROLE }}
-        role-session-name: docs-prod-lara-${{ github.run_id }}
+        role-session-name: docs-prod-cloudfront-${{ github.run_id }}
         aws-region: eu-west-1
 
     # Source is ./dist/docs, not ./dist: vitepress has outDir ../dist/docs, so
