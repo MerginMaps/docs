@@ -89,13 +89,11 @@ Your location is displayed on the map. Tapping the **location button** in the bo
 
 ![Mergin Maps mobile app centre to current position](./mobile-app-center-to-current-position.webp "Mergin Maps mobile app centre to current position") 
 
-You can also rotate the map using two fingers. When the map is rotated, a compass appears, showing the current orientation. Tap the **compass button** to realign the map with north. The map can also follow your current direction: tap the **location button** once to centre it to your position, then tap it again.
+As a preview feature, you can also rotate the map using two fingers. This option can be enabled in [Settings](#general). 
 
-This option can be enabled/disabled in [settings](#recording-settings).
+When the map is rotated, a compass appears, showing the current orientation. Tap the **compass button** to realign the map with north. The map can also follow your current direction: tap the **location button** once to centre it to your position, then tap it again.
 
 ![Mergin Maps mobile app rotate map](./mobile-app-rotate-map.webp "Mergin Maps mobile app rotate map")
-
-
 
 ### Exploring features on a map
 Tapping on a feature on the map displays the attributes form.
@@ -198,13 +196,13 @@ To open the **Settings**, tap the **More** button. In Settings, you can find [GP
 - **Automatically sync changes**: if used, local changes will be synchronised automatically
 - **Auto-lock position**: if used, the <MobileAppNameShort /> will centre to your GPS position when you start the recording
 - **Touch Feedback** can be set to sound, vibration or sound and vibration feedback when adding a feature. Note that the *haptic feedback* (vibrations, sounds) needs to be enabled on your mobile device.
-- **Map rotation (experimental)**: when enabled, the map can be rotated
 
 ![Mergin Maps mobile app recording settings](./mobile-app-settings-recording.webp "Mergin Maps mobile app recording settings")
 
 
 ### General
 - **Startup behaviour** - choose whether to open the *Recent project* or the *[Project home](#home)* when you launch the <MobileAppNameShort />
+- **Map rotation (preview)**: when enabled, the map can be rotated
 - **About** - information about the <MobileAppNameShort />
 - **Changelog** - information about new features and changes
 - **Help** - a shortcut to this documentation
@@ -212,7 +210,7 @@ To open the **Settings**, tap the **More** button. In Settings, you can find [GP
 - [<MainPlatformName /> Terms of service](https://merginmaps.com/licenses/terms-of-service)
 - [Diagnostic log](../../misc/troubleshoot/#diagnostic-log-on-mergin-maps-mobile-app)
 
-![Mergin Maps mobile app settings general](./mobile-app-settings-general.jpg "Mergin Maps mobile app settings general")
+![Mergin Maps mobile app settings general](./mobile-app-settings-general.webp "Mergin Maps mobile app settings general")
 
 
 ## Working with a project as a reader
