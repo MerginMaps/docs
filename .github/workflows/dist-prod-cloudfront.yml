@@ -1,0 +1,73 @@
+# Update PROD docs s3 which is served by cloudfront
+name: Deploy to PROD cloudfront
+
+# OIDC provider counterpart is configured to allow github token issued from any tag
+on:
+  release:
+    types:
+      - released
+  workflow_dispatch:
+
+concurrency:
+  group: dist-prod-cloudfront-${{ github.ref }}
+  cancel-in-progress: true
+
+# id-token is what lets the job request the OIDC token. Naming any permission
+# resets the rest to none, so contents: read has to be spelled out.
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy_prod_cloudfront:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ROLE: arn:aws:iam::407067881759:role/ltr-prod-ew1-service-website-docs-ci
+      BUCKET: ltr-prod-ew1-service-website-docs
+      DISTRIBUTION_ID: E23ZNSNFWD9DUI
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: 'yarn'
+
+    - name: Install
+      run: |
+       yarn install
+
+    - name: Generate dist
+      run: |
+        yarn build
+
+    - name: "Check dist dir consistency"
+      uses: andstor/file-existence-action@v3
+      with:
+        files: "dist/docs/index.html"
+        fail: true # Makes the Action fail on missing files
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ env.AWS_ROLE }}
+        role-session-name: docs-prod-cloudfront-${{ github.run_id }}
+        aws-region: eu-west-1
+
+    # Source is ./dist/docs, not ./dist: vitepress has outDir ../dist/docs
+    - name: Copy files to the prod CloudFront content bucket
+      run: |
+        aws s3 sync ./dist/docs "s3://$BUCKET/docs/" --follow-symlinks --delete
+
+    # Run cloudfront cache invalidation and wait for it
+    - name: Invalidate the docs path
+      run: |
+        id=$(aws cloudfront create-invalidation \
+          --distribution-id "$DISTRIBUTION_ID" \
+          --paths '/docs/*' \
+          --query 'Invalidation.Id' --output text)
+        echo "Invalidation $id created, waiting for it to complete"
+
+        aws cloudfront wait invalidation-completed \
+          --distribution-id "$DISTRIBUTION_ID" \
+          --id "$id"
+        echo "Invalidation $id completed"

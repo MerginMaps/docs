@@ -1,16 +1,7 @@
-name: Deploy DEV lara
+# Update DEV docs s3 which is served by cloudfront
+name: Deploy to DEV cloudfront
 
-# Second dev target, alongside dist-dev.yml: the CloudFront distribution that
-# replaces the nginx "top-level proxy". Both run on the same push while the
-# migration is in flight -- dist-dev.yml keeps the legacy website-endpoint
-# bucket fed, this one fills the new private bucket behind CloudFront.
-#
-# No stored AWS key: the role is assumed by OIDC federation. GitHub signs a
-# token describing this job, STS trades it for credentials that expire in an
-# hour. The role's trust policy pins the subject claim to
-# "repo:MerginMaps/docs:ref:refs/heads/main", so do NOT add an `environment:`
-# key to this job -- that rewrites the sub claim to the environment form and
-# AssumeRoleWithWebIdentity starts being refused.
+# OIDC provider counterpart is configured to allow github token issued only from main branch
 on:
   # Trigger the workflow on any push on main branch,
   push:
@@ -22,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: dist-dev-lara-${{ github.ref }}
+  group: dist-dev-cloudfront-${{ github.ref }}
   cancel-in-progress: true
 
 # id-token is what lets the job request the OIDC token. Naming any permission
@@ -32,7 +23,7 @@ permissions:
   contents: read
 
 jobs:
-  deploy_dev_lara:
+  deploy_dev_cloudfront:
     runs-on: ubuntu-latest
     env:
       AWS_ROLE: arn:aws:iam::304157583863:role/ltr-dev-ew1-service-website-docs-ci
@@ -63,27 +54,15 @@ jobs:
       uses: aws-actions/configure-aws-credentials@v4
       with:
         role-to-assume: ${{ env.AWS_ROLE }}
-        role-session-name: docs-dev-lara-${{ github.run_id }}
+        role-session-name: docs-dev-cloudfront-${{ github.run_id }}
         aws-region: eu-west-1
 
-    # Source is ./dist/docs, not ./dist: vitepress has outDir ../dist/docs, so
-    # the built site already sits one level down and the keys land at docs/**
-    # either way. The role can only write that prefix -- the four root assets
-    # (robots.txt in particular, where dev's "Disallow: /" is the only thing
-    # keeping the staging domains out of search results) belong to the
-    # website chart, not this repository.
+    # Source is ./dist/docs, not ./dist: vitepress has outDir ../dist/docs
     - name: Copy files to the dev CloudFront content bucket
       run: |
         aws s3 sync ./dist/docs "s3://$BUCKET/docs/" --follow-symlinks --delete
 
-    # The /docs/* behaviour caches for an hour, so the sync alone is invisible.
-    # One path of the 1,000/month free allowance.
-    #
-    # The run blocks until the invalidation is Completed, so green means the new
-    # build is being served rather than merely uploaded. The waiter polls
-    # GetInvalidation every 20s up to 30 times -- 10 minutes, against a typical
-    # completion of well under one. A timeout fails the job but does not cancel
-    # the invalidation; it still completes on its own.
+    # Run cloudfront cache invalidation and wait for it
     - name: Invalidate the docs path
       run: |
         id=$(aws cloudfront create-invalidation \
