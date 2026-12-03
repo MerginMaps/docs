@@ -14,7 +14,7 @@ Make sure to always back up your database data before doing a migration.
 
 [[toc]]
 
-## From 2026.10.x to 2026.11.x {#migration-guide-from-2025-7-x-to-2026-11-x}
+## From 2026.10.x to 2026.11.x {#migration-guide-from-2026-10-x-to-2026-11-x}
 
 <MigrationType type="EE" />
 
@@ -32,7 +32,7 @@ Perform the migration:
     - Upgrade the image tags of the server-related containers to the latest version tag `2026.11.1` in `docker-compose.yml`.
     - Pin `redis` image version to `redis:8.10.3` in `docker-compose.yml`.
     - Upgrade `proxy` image version to `nginx/nginx-unprivileged:1.30.7` in `docker-compose.yml`.
-    - Upgrade `nginx` image version to `nginx/nginx-unprivileged:1.30.7` in `docker-compose.maps.yml`.
+    - Upgrade `qgis_nginx` image version to `nginx/nginx-unprivileged:1.30.7` in `docker-compose.maps.yml`.
 
     These are the most important changes, but the new version may contain other changes too.
 
