@@ -40,7 +40,7 @@ Click on a file to see when it was modified, its size, to download or delete it.
 ![Detail of a file in Mergin Maps project](./mergin-maps-dashboard-file-detail.jpg "Detail of a file in Mergin Maps project")
 
 ### Webmaps
-On the **Map** tab, your project is displayed directly on the <DashboardShortLink /> without the need to open QGIS or the <MobileAppNameShort />. As an early access feature, the map can also be shared via URL.
+On the **Map** tab, your project is displayed directly on the <DashboardShortLink /> without the need to open QGIS or the <MobileAppNameShort />. Depending on your subscription plan, the map can also be shared via URL.
 
 More details about this functionality can be found in the [Webmaps](../dashboard-maps/) section.
 
@@ -110,7 +110,7 @@ For details about different subscription plans visit our <MainDomainNameLink id=
 ## Settings
 In the **Settings** tab, you will find information about the current workspace. 
 
-Here, [admins and owners](../permissions/#workspace-member-roles-and-project-permissions) of a workspace can set up or manage [Single sign-on (SSO)](../sso/) and enable early access program features ([Map sharing via URL](../webmaps-sharing/), [OGC API read-only access](../../gis/ogc-api/)).
+Here, [admins and owners](../permissions/#workspace-member-roles-and-project-permissions) of a workspace can set up or manage [Single sign-on (SSO)](../sso/) and see whether [Map sharing via URL](../webmaps-sharing/) and [OGC API read-only access](../../gis/ogc-api/) are available in the workspace.
 
 [Owners](../permissions/#workspace-member-roles-and-project-permissions) of a workspace can also:
 - use **Edit Workspace** to add or change the description of the workspace

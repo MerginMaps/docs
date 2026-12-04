@@ -7,7 +7,7 @@ outline: deep
 
 [[toc]]
 
-The spatial data of your project can be displayed and explored on the <DashboardShortLink />. As an early access feature, webmaps can also be [shared via URL](#sharing-maps-via-url).
+The spatial data of your project can be displayed and explored on the <DashboardShortLink />. Depending on your subscription plan, webmaps can also be [shared via URL](#sharing-maps-via-url).
 
 To open the webmap, navigate to your project and click the **Open map** button.
 
@@ -94,9 +94,9 @@ If this is not defined, the map extent defaults to the *Advertised extent* from 
 
 If there are no extent settings in the QGIS project, <MainPlatformName /> will calculate the extent from layers in the project.
 
-## Sharing maps via URL <Badge text="early access" type="warning"/>
+## Sharing maps via URL
 
-You can share webmaps via URL or embed them on a website. More details about this early access feature can be found in [Sharing and Embedding Webmaps](../webmaps-sharing/).
+Depending on your subscription plan, you can share webmaps via URL or embed them on a website. More details can be found in [Sharing and Embedding Webmaps](../webmaps-sharing/).
 
 ## Custom webmap applications <Badge text="Experimental 🧪" />
 You can further customise webmaps programmatically using `map-script` to build custom webmap applications. This feature can be used to add layers, alter visual and functional elements, and more. Read more [here](../webmaps-applications/).
