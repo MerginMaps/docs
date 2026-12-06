@@ -100,7 +100,7 @@ Click on the **Sign Up Now** button and fill out the form. We will review your a
    Here, you can also download the invoice.
   ![Stripe unpaid invoice](./stripe-bank-transfer.webp "Stripe unpaid invoice")
 
-Note that you will also receive an email from the `@merginmaps.com` domain with the payment link that can be used to access the payment details. 
+Note that you will also receive an email from the `invoice+statements@merginmaps.com` domain with the payment link that can be used to access the payment details. 
 
 ### How to cancel a subscription
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
