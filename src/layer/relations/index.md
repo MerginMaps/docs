@@ -9,7 +9,7 @@ outline: 2,3
 
 There are cases when multiple records from one layer (or table) relate to one feature from another layer, forming one to many (1-N) relation. For instance, there may be multiple photos of one feature, multiple inspections of the same feature or multiple parts, or one feature consisting of multiple polygons with different properties. As these use cases vary, there are different options for how to set up forms for relations.
 
-<QGISHelp ver="latest" link="/user_manual/working_with_vector/joins_relations.html" text="See QGIS Documentation" /> to learn more about connecting and editing data across layers.
+<QGISHelp ver="latest" link="/user_manual/working_with_vector/joins_relations.html" text="See QGIS Documentation" /> to learn more about connecting and editing data across layers. <MainPlatformName /> supports both *Association* and *Composition* type of relationship strength.
 
 |<div style="width:150px"> Widget </div> |Preview in the <MobileAppNameShort />|
 |:---:|:---:|
@@ -80,6 +80,7 @@ Now let's look at the 1-N relation setup in QGIS:
 3. Specify the relation:
    - **Id** is generated automatically
    - **Name** is the name of the relation, here `park-amenities-relation`
+   - **Relationship strength** defines what happens when a parent feature is deleted. If you want to preserve linked (child) features, choose *Association*. If referencing (child) features should be deleted with the parent feature, choose *Composition*. 
    - **Referenced (parent)** is the parks layer, here:`parent-park`
    - **Field 1** of the **Referenced (parent)** is the field `uuid` that contains the **unique** UUID created as described [here](#generating-unique-ids-uuid)
    - **Referencing (child)** is the amenities layer, here: `child-amenities`
