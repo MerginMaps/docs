@@ -24,7 +24,7 @@ Even if you still use a plan that is no longer offered, features included in thi
 ![Mergin Maps Dashboard Subscription tab](../dashboard/mergin-maps-dashboard-subscriptions.jpg "Mergin Maps Dashboard Subscription tab")
 
 ## Subscriptions management portal
-Subscriptions, payments and billing information are managed in our subscription management portal. 
+Subscriptions, payments and billing information are managed in our subscription management portal powered by Stripe.
 
 **There are two ways to access the portal**:
 - from [Mergin Maps dashboard](#accessing-subscription-management-portal-from-mergin-maps-dashboard) by owners of a workspace
@@ -100,7 +100,7 @@ Click on the **Sign Up Now** button and fill out the form. We will review your a
    Here, you can also download the invoice.
   ![Stripe unpaid invoice](./stripe-bank-transfer.webp "Stripe unpaid invoice")
 
-Note that you will also receive an email from the `invoice+statements@merginmaps.com` domain with the payment link that can be used to access the payment details. 
+Note that you will also receive an email from the `@merginmaps.com` domain with the payment link that can be used to access the payment details. 
 
 ### How to cancel a subscription
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
