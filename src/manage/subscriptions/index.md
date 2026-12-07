@@ -1,5 +1,7 @@
 ---
 description: Mergin Maps offers multiple subscription plans. Choose the one that fit your needs.
+
+outline: deep
 ---
 
 # Subscriptions and Invoicing
@@ -22,7 +24,7 @@ Even if you still use a plan that is no longer offered, features included in thi
 ![Mergin Maps Dashboard Subscription tab](../dashboard/mergin-maps-dashboard-subscriptions.jpg "Mergin Maps Dashboard Subscription tab")
 
 ## Subscriptions management portal
-Subscriptions, payments and billing information are managed in our subscription management portal. 
+Subscriptions, payments and billing information are managed in our subscription management portal powered by Stripe.
 
 **There are two ways to access the portal**:
 - from [Mergin Maps dashboard](#accessing-subscription-management-portal-from-mergin-maps-dashboard) by owners of a workspace
@@ -53,7 +55,9 @@ To access the portal directly:
 
 3. You will get an email with a login link. Click on the link in the email and you will be redirected to the portal.
 
-## How to upgrade a subscription from the trial plan
+## Managing subscription
+
+### How to upgrade a subscription from the trial plan
 Once your trial expires, you can choose your new plan on <DashboardLink />.
 
 Navigate to the **Subscription** tab and **Sign up**. You will be redirected to a checkout page. 
@@ -66,7 +70,7 @@ If you are a business, check the **I'm purchasing as a business** :heavy_check_m
 
 ![Subscription checkout](./stripe-checkout.webp "Subscription checkout")
 
-### How to request Academia or Non-profit plan
+#### How to request Academia or Non-profit plan
 We support students, educators and registered non-profit organisations.
 
 Visit <MainDomainNameLink id="pricing" desc="Mergin Maps pricing page"/>, where you can request free *Academia* plan or *Non-profit* plan.
@@ -75,7 +79,7 @@ Visit <MainDomainNameLink id="pricing" desc="Mergin Maps pricing page"/>, where 
 
 Click on the **Sign Up Now** button and fill out the form. We will review your application and if you meet our conditions, your workspace will get the Academia or Non-profit plan.
 
-## How to change a subscription
+### How to change a subscription
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
 
 2. In the *Current subscription* section, click on the **Update subscription** button
@@ -85,7 +89,20 @@ Click on the **Sign Up Now** button and fill out the form. We will review your a
    
 4. Confirm your updates and proceed by clicking on the **Subscribe and pay** button
 
-## How to cancel a subscription
+### How to pay via bank transfer
+1. Navigate to the [subscription management portal](#subscriptions-management-portal)
+
+2. If there is an unpaid invoice, you will see the amount due and the option to **Pay amount due**
+  ![Stripe unpaid invoice](./stripe-unpaid-invoice.webp "Stripe unpaid invoice")
+  
+3. Use the provided bank details and reference for your bank transfer. 
+
+   Here, you can also download the invoice.
+  ![Stripe unpaid invoice](./stripe-bank-transfer.webp "Stripe unpaid invoice")
+
+Note that you will also receive an email from the `@merginmaps.com` domain with the payment link that can be used to access the payment details. 
+
+### How to cancel a subscription
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
 
 2. In the *Current subscription* section, click on **Cancel subscription**
