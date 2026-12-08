@@ -56,9 +56,10 @@ The minimum required version of Node.js is 18.
 Images in `src/` must be `webp`. Vector graphics stay `svg` and the favicon stays `ico`.
 
 **The easy way: let GitHub convert them.** Add `png`, `jpg` or `gif` images to a branch and link them
-as usual, e.g. `![Alt text](./my-image.png "Title")`. When you push (or upload through the GitHub website),
+as usual, e.g. `![Alt text](./my-image.png "Title")`. When you open a pull request,
 the [Convert images to WebP](.github/workflows/convert-images.yml) workflow converts them, updates the
-links and adds a commit "Convert images to WebP" to your branch, usually within a couple of minutes.
+links and adds one commit "Convert images to WebP" to your branch, usually within a couple of minutes.
+Images pushed later to the open pull request are converted the same way.
 Pull the branch before you continue working locally. Nothing needs to be installed.
 If the workflow fails, its summary lists the links it could not update; nothing is changed in that case.
 
