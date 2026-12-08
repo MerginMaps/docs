@@ -162,6 +162,7 @@ External GPS functionality depends on the manufacturer and on the specific model
 | EOS | Skadi models<sup><a href="#link-11">11</a></sup> | yes | yes |
 | EOS | Arrow models<sup><a href="#link-11">11</a></sup> | yes | yes |
 | Garmin | GLO 2 | yes | yes (mock location) |
+| Geomate | <NoSpellcheck id="SG7" /><sup><a href="#link-12">12</a></sup> | yes | unknown |
 | Geomax | <NoSpellcheck id="Zenith06" /><sup><a href="#link-8">8</a></sup>  | yes (mock location) | unknown |
 | Geomax | <NoSpellcheck id="Zenith60" /><sup><a href="#link-8">8</a></sup>  | yes (mock location)  | unknown |
 | Juniper Systems | Geode GNS3<sup><a href="#link-10">10</a></sup> | yes | yes (mock location) |
@@ -189,5 +190,9 @@ External GPS functionality depends on the manufacturer and on the specific model
 - <a id="link-9">9</a>: **<NoSpellcheck id="ArduSimple kits" />** - through [*GNSS Master* app](https://play.google.com/store/apps/details?id=com.gnssmaster&hl=en&gl=US&pli=1) which also acts as a NTRIP client and sends the corrections to the device. Detailed steps can be found in the tutorial [How to connect <NoSpellcheck id="ArduSimple" /> kit to Mergin Maps for centimetre-accurate mapping](https://www.ardusimple.com/how-to-connect-ardusimple-kit-to-mergin-maps-for-centimeter-accuracte-mapping/).
 - <a id="link-10">10</a>: **Geode GNS3** - through the *Geode Connect* app on [Android](https://play.google.com/store/apps/details?id=com.juniper.geode2a&hl=en_NZ&gl=US) or [iOS](https://apps.apple.com/us/app/geode-connect/id1446098695), which also acts as an NTRIP client and sends corrections to the device.
 - <a id="link-11">11</a>: **EOS receivers** - direct connection via network to [EOS Tools Pro](https://eos-gnss.com/products/software/eos-tools-pro) app that configures the receivers and sets up NTRIP corrections. Refer to EOS documentation to see how to set up TCP (network) connection.
+- <a id="link-12">12</a>: **Geomate <NoSpellcheck id="SG7" />** - the receiver is configured in the *<NoSpellcheck id="MateSurvey" />* app, which connects to it via Wi-Fi. The <MobileAppNameShort /> connects to the receiver directly via Bluetooth. The network (TCP) connection does not work with this device. Connecting the Android device to the receiver's Wi-Fi may cut off the mobile data connection of the <MobileAppNameShort />. To keep the <MobileAppNameShort /> online:
+   - enable *Mobile data always active* in the Android developer options,
+   - set the <MobileAppNameShort /> to use only mobile data in its Android app settings,
+   - set battery usage to *Unrestricted* for both the <MobileAppNameShort /> and *<NoSpellcheck id="MateSurvey" />*.
 
 **Did you use a GPS that is not in this list?** <GitHubRepo id="MerginMaps/docs/issues/124" desc="Share your experiences with us!" />
