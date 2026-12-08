@@ -1,12 +1,9 @@
-# Converts the PNG/JPG/GIF images of a pull request into WebP, updates the
-# Markdown/Vue references to them and commits the result back to the PR branch
-# in one commit. It runs when the PR is opened and on later pushes while the PR
-# still contains PNG/JPG/GIF changes; it only commits when there is something
-# to convert. Contributors do not need to install anything.
-# PRs from forks are skipped (their token cannot push); the "Find images that
-# are not WebP" check in checks.yml catches any PNG/JPG that reaches main.
-# To debug a failed run: the job summary shows the script's output; rerun it
-# locally with `python3 scripts/convert_images_to_webp.py <the listed files>`.
+# Converts the PNG/JPG/GIF images of a pull request to WebP, updates the links
+# to them and commits the result to the PR branch. Runs when the PR is opened and
+# on later pushes while it still contains PNG/JPG/GIF changes.
+# PRs from forks are skipped (read-only token); checks.yml catches PNG/JPG on main.
+# Debugging: the job summary shows the script's output; reproduce it locally with
+# `python3 scripts/convert_images_to_webp.py <the listed files>`.
 name: Convert images to WebP
 
 on:

@@ -184,22 +184,9 @@ Images should be located in the same folder as the Markdown `index.md` file that
 
 Every image used in the docs should have an associated Gimp `.xcf` file containing the original, full resolution image.
 
-Images must be in `webp` format (vector graphics can stay `svg`). Their size should not exceed 150kb. Only images where zoomed detail is important can have bigger size.
+Images must be in `webp` format (vector graphics can stay `svg`): export them from Gimp as `webp`. Their size should not exceed 150kb. Only images where zoomed detail is important can have bigger size.
 
-If you wish add `png`, `jpg` or `gif` images to your branch, you can link them as usual. When you open a pull request, they are converted to `webp` automatically, the links are updated and a commit `Convert images to WebP` is added to your branch within a couple of minutes. 
-Images pushed later to the open pull request are converted the same way.
-Please pull the branch before you continue working locally. To update an image, add the new screenshot with the same name (e.g. `my-image.png` next to `my-image.webp`); it replaces the old one and the link stays the same. 
-If you work in a fork, images are not converted automatically: convert them with the script below or ask a reviewer to do it.
-
-You can also export to `webp` directly from Gimp, or convert on your computer with our script, which also updates the references in the Markdown files:
-
-```bash
-# macOS: brew install webp | Ubuntu: sudo apt install webp
-python3 scripts/convert_images_to_webp.py                      # converts all PNG, JPG and GIF files in src/
-python3 scripts/convert_images_to_webp.py src/layer/photos/a.png  # converts only the given files
-```
-
-The script converts `png` and `gif` files without any loss, and `jpg` files without loss where that does not make the file bigger, otherwise at high quality. A `gif` stays `gif` if `webp` would be bigger. If a file name contains spaces, link it as `![image alt text](<./my image.png> "image title")`.
+Alternatively, you can add `png`, `jpg` or `gif` images: when you open a pull request, they are converted to `webp`, the links are updated and the result is committed to your branch (pull it before you continue working locally). This does not happen for pull requests from a fork; there, please ask a reviewer to do so.
 
 Screenshots of **QGIS** should:
 - be taken with the window sized at 1024x768

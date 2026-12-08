@@ -22,7 +22,7 @@ Use GitHub Pull Requests to propose changes, we will review and merge your chang
 
  - Create Pull Request to `main` branch
  - If you have changed any anchors/deleted pages atc, update REDIRECTS file
- - Images end up as `webp`, see [Images](#images) below
+ - Add images as `webp`, see [Images](#images) below
  - Core Documentation team will review the Pull Request
  - Request will be merged to main and you can check it on [staging deployment](https://dev.merginmaps.com/docs)
  - After repository is tagged, it is going live on [live](https://merginmaps.com/docs)
@@ -53,19 +53,10 @@ The minimum required version of Node.js is 18.
 
 ## Images
 
-Images in `src/` must be `webp`. Vector graphics stay `svg` and the favicon stays `ico`.
-
-**The easy way: let GitHub convert them.** Add `png`, `jpg` or `gif` images to a branch and link them
-as usual, e.g. `![Alt text](./my-image.png "Title")`. When you open a pull request,
-the [Convert images to WebP](.github/workflows/convert-images.yml) workflow converts them, updates the
-links and adds one commit "Convert images to WebP" to your branch, usually within a couple of minutes.
-Images pushed later to the open pull request are converted the same way.
-Pull the branch before you continue working locally. Nothing needs to be installed.
-If the workflow fails, its summary says why; nothing is changed in that case.
-
-The `Checks` workflow fails if a `png` or `jpg` file is left in `src/` outside `src/public/` (it checks `main`).
-
-*Note: images in `src/public/` stay `png`: they have fixed URLs that may be linked from outside the docs.*
+Images in `src/` must be `webp` (`svg` for vector graphics): export them as `webp`, e.g. from Gimp.
+As a last resort, `png`, `jpg` and `gif` images added in a pull request are converted by the
+[Convert images to WebP](.github/workflows/convert-images.yml) workflow. Please pull the branch afterwards.
+Images in `src/public/` stay `png` because they have fixed public URLs.
 
 ## Translations
 
