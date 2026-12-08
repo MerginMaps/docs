@@ -1,0 +1,110 @@
+# Converts PNG/JPG/GIF images pushed to a branch into WebP, updates the
+# Markdown/Vue references to them and commits the result back to the branch.
+# Contributors can add images in any of these formats and do not need to
+# install anything. See "Images" in README.md for the conversion parameters.
+name: Convert images to WebP
+
+on:
+  push:
+    branches-ignore:
+      - main
+    paths:
+      - 'src/**/*.png'
+      - 'src/**/*.PNG'
+      - 'src/**/*.jpg'
+      - 'src/**/*.JPG'
+      - 'src/**/*.jpeg'
+      - 'src/**/*.JPEG'
+      - 'src/**/*.gif'
+      - 'src/**/*.GIF'
+
+# One run per branch at a time; a newer push waits instead of racing.
+concurrency:
+  group: convert-images-${{ github.ref }}
+  cancel-in-progress: false
+
+# contents: push the converted images. actions: re-run the Checks workflow,
+# because commits pushed with the workflow token do not trigger workflows.
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.ref_name }}
+        fetch-depth: 0
+
+    - name: Install WebP tools
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q webp
+        cwebp -version
+
+    # Every image added or changed on this branch compared to main
+    # (not only in the last push, so nothing is missed if pushes overlap).
+    - name: Find new images
+      id: find
+      run: |
+        BASE=$(git merge-base origin/main HEAD)
+        git -c core.quotePath=false diff --name-only --diff-filter=AMR "$BASE" HEAD -- src \
+          | grep -iE '\.(png|jpe?g|gif)$' > "$RUNNER_TEMP/images.txt" || true
+        echo "Images to convert:"
+        cat "$RUNNER_TEMP/images.txt"
+        echo "count=$(wc -l < "$RUNNER_TEMP/images.txt")" >> "$GITHUB_OUTPUT"
+
+    # shell: bash adds pipefail, so a failure of the script is not hidden by tee.
+    # The script fails (and nothing is committed) if a link could not be updated.
+    - name: Convert
+      if: steps.find.outputs.count != '0'
+      shell: bash
+      run: |
+        tr '\n' '\0' < "$RUNNER_TEMP/images.txt" | xargs -0 python3 scripts/convert_images_to_webp.py 2>&1 | tee "$RUNNER_TEMP/log.txt"
+
+    - name: Commit and push
+      if: steps.find.outputs.count != '0'
+      env:
+        BRANCH: ${{ github.ref_name }}
+      run: |
+        if [ -z "$(git status --porcelain -- src)" ]; then
+          echo "Nothing to commit (GIFs that are smaller than WebP stay GIF)."
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+        git add -A src
+        git commit -q -m "Convert images to WebP" -m "$(grep -E '^\[' "$RUNNER_TEMP/log.txt")"
+        # If someone pushed in the meantime, put this commit on top of theirs.
+        git push origin "HEAD:$BRANCH" || { git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH"; }
+        echo "pushed=true" >> "$GITHUB_ENV"
+
+    - name: Run the checks on the converted commit
+      if: env.pushed == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BRANCH: ${{ github.ref_name }}
+      run: gh workflow run checks.yml --ref "$BRANCH"
+
+    - name: Summary
+      if: always() && steps.find.outputs.count != '0'
+      env:
+        STATUS: ${{ job.status }}
+      run: |
+        {
+          if [ "$STATUS" = "success" ]; then
+            echo "### Images converted to WebP"
+            echo
+            echo "Pull the branch before you continue editing locally (GitHub Desktop: **Fetch origin**, then **Pull origin**)."
+          else
+            echo "### Images could not be converted"
+            echo
+            echo "Nothing was changed. See the WARNING lines below: fix those links (or ask for help) and push again."
+          fi
+          echo
+          echo '```'
+          cat "$RUNNER_TEMP/log.txt" 2>/dev/null
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"

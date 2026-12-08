@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""
+Tests for scripts/convert_images_to_webp.py. Standard library only, plus the
+libwebp tools (brew install webp / sudo apt install webp).
+
+  python3 scripts/test-convert-images-to-webp.py -v
+
+Each test builds a small fake docs tree in a temporary folder, copies the
+script into it and runs it there, so the real repository is never touched.
+"""
+import base64
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "convert_images_to_webp.py")
+HAVE_TOOLS = all(shutil.which(t) for t in ("cwebp", "gif2webp", "webpinfo"))
+
+# Sample images: 16x16 PNG with transparency, 16x16 JPG, a 64x64 4-frame GIF, and a
+# 16x16 2-frame GIF
+PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATUlEQVR4nGNgGGjAiEvijobGf2S+yo0bWNUyEtKIDtANYiJFMzY1TAwUAiZSbMemlolqLhh4A1RwxDM2gKyWiWouYCDSFehqKE7KAw8AloocFsalJlgAAAAASUVORK5CYII="
+JPG_B64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD7m/4Ks/8ABVn9of8AYY/aH0b4S/CXwb4L1HTdR8F2+rzz+I9Ou5p1nku7uEqphuolCbbdCAVJyW5wQAf8Epv+CrP7Q/7c/wC0PrPwl+LXg3wXp2m6d4LuNXgn8OaddwztPHd2kIVjNdSqU23DkgKDkLzgEE/4Ks/8Epv2h/25/wBofRvi18JfGXgvTtN07wXb6RPB4j1G7hnaeO7u5iyiG1lUptuEAJYHIbjABJ/wSm/4JTftD/sMftD6z8Wvi14y8F6jpuo+C7jSIIPDmo3c06zyXdpMGYTWsShNtu4JDE5K8YJI/Zv+Nf8A/EP/APl39d9n58/Pf7r2Pgv+Mm/1m+19X5vLl5bfkf/Z"
+GIF_B64 = "R0lGODlhQABAAIEAAP///x5ayNwoKAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQACgAAACwAAAAAQABAAAAI4AAFCBxIsKDBgwgTKkwIoKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkygxBljJsqXLlzBjypwp8yHNlyk53nSZc+POlj01/mQZNOPQlUVVHk168WgAphIXSp1KlarNpVApOs2qFSvXiFu/gvUq1mHYsmbJcnXKtu1MtHDjyp1Lt67duySr6t2rF6/fhgf/Alh4tyrdvXL5CoCrWKBEt5AjPy3aeKDYyo65YracdXNmqJ4Xd/asmfTD0KinUjY9uvJlzGVdx27MmG/ivhMl6z7bGqHgwIKDCx9OnG5AACH5BAEKAAMALAQACQA3ADIAgf///x5ayNwoKAAAAAjYAAEIBDCgoMGDBgMoDICwocOHDwcShJhwIcWLGAdIzLiQYcaPDTdi7AiypEGRF0maLImSosqVH1tCfAmzps2bB2U+pInToU6HPHsi/NkwqNCTAzlaPOoz6cilTIc6TQk1KlKBShVa3cq1q9evYMOKHUu2rFmDAtKqFXC27ce1cOOSheuQbti1F/F+VQuSr9e0JgF3FRyYLVfDMBG7nYtT8VHHKyEvnky5smWIE21mvtwVa03PVjebFM0UNEvSpVFTNL11KkbXXIleVR36p0TanMPe3j15N+2AACH5BAEKAAMALAgACQAzAC8Agf///x5ayNwoKAAAAAjUAAEIBDCgoMGDBgMoDICwocOHBwcShJhwIcWLECViHLCQ4caPBTVi7AgSpMiLJEtuPEkxpcqLLCG6fEmzps2YD2faRIjToc6dBns2/Al0gFCERIEePZh059KKCos2fFqwqdSrWLNq3cq1a1cBYMMK8ApRrFmwZA+eXYuWrFmHb9PKvRgWZF2tbe2OzZq3ZN+ie2kGBjxY5V+bhV8mrrnY79zHkCNLTjvx5tXKNTE71VxSIFbOJic/9twZtFLSK1FnfUr1Zk+Jpj/Dnj1wNO3akmlDDAgAIfkEAQoAAwAsDAAJAC8ALACB////HlrI3CgoAAAACMwAAQgEMKCgwYMGAygMgLChw4cDCT48uJDhxIsNI2IsWHGjxwEaN3b8iDEkxpEkJ5q8iDKlw5UTW7qcSZMkzIcya4Ic6DFnzZsOfdIE2lDoTKIIjbpESnGhToRMEzp9SrWq1YkCsmoVcHXj1q9ZuzoESzas2IJfx249u/ZiW6taScaFyzWl2bN4Mdalubfm3Zl/AVPtK/gp4byIEytezPigRJ2Ph1KNfJRySoGTIVfFXNkqZ5uWf37eyLNx44ihUedFzTrq5NalGbeeGBAAOw=="
+TINY_GIF_B64 = "R0lGODlhEAAQAIEAAP///wAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAFAAAACwAAAAAEAAQAAAIHQABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFgQEBACH5BAEeAAIALAQABAAIAAgAgf///wAAAAAAAAAAAAgPAAMIHEiwoMGDCBMqTBgQADs="
+
+
+@unittest.skipUnless(HAVE_TOOLS, "libwebp tools (cwebp, gif2webp, webpinfo) not installed")
+class ConvertImagesToWebp(unittest.TestCase):
+    def setUp(self):
+        self.repo = tempfile.mkdtemp()
+        os.makedirs(os.path.join(self.repo, "scripts"))
+        shutil.copy(SCRIPT, os.path.join(self.repo, "scripts"))
+        self.addCleanup(shutil.rmtree, self.repo)
+
+    # helpers
+    def path(self, rel):
+        return os.path.join(self.repo, rel)
+
+    def image(self, rel, b64):
+        os.makedirs(os.path.dirname(self.path(rel)), exist_ok=True)
+        with open(self.path(rel), "wb") as fh:
+            fh.write(base64.b64decode(b64))
+
+    def text(self, rel, content=None):
+        if content is None:
+            with open(self.path(rel), encoding="utf-8", newline="") as fh:
+                return fh.read()
+        os.makedirs(os.path.dirname(self.path(rel)), exist_ok=True)
+        with open(self.path(rel), "w", encoding="utf-8", newline="") as fh:
+            fh.write(content)
+
+    def run_script(self, *args):
+        return subprocess.run([sys.executable, os.path.join(self.repo, "scripts", "convert_images_to_webp.py"), *args],
+                              cwd=self.repo, capture_output=True, text=True)
+
+    def webp_format(self, rel):
+        return subprocess.run(["webpinfo", self.path(rel)], capture_output=True, text=True).stdout
+
+    # conversion
+    def test_png_becomes_lossless_webp_with_alpha(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.text("src/a/index.md", '![Dot](./dot.png "Dot")\n')
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        info = self.webp_format("src/a/dot.webp")
+        self.assertIn("Lossless", info)
+        self.assertIn("Alpha: 1", info)
+        self.assertFalse(os.path.exists(self.path("src/a/dot.png")), "original should be removed")
+        self.assertEqual(self.text("src/a/index.md"), '![Dot](./dot.webp "Dot")\n')
+
+    def test_jpg_becomes_webp(self):
+        self.image("src/a/box.jpg", JPG_B64)
+        self.text("src/a/index.md", "![Box](./box.jpg)\n")
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Format: ", self.webp_format("src/a/box.webp"))
+        self.assertLessEqual(os.path.getsize(self.path("src/a/box.webp")), 2 * len(base64.b64decode(JPG_B64)))
+        self.assertEqual(self.text("src/a/index.md"), "![Box](./box.webp)\n")
+
+    def test_gif_becomes_lossless_animated_webp(self):
+        self.image("src/a/anim.gif", GIF_B64)
+        self.text("src/a/index.md", "![Anim](./anim.gif)\n")
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        info = self.webp_format("src/a/anim.webp")
+        self.assertIn("Animation: 1", info)
+        self.assertNotIn("Lossy", info)
+        self.assertEqual(self.text("src/a/index.md"), "![Anim](./anim.webp)\n")
+        self.assertFalse(os.path.exists(self.path("src/a/anim.gif")))
+
+    def test_gif_stays_gif_when_webp_would_be_bigger(self):
+        # Real screen recordings can compress worse as WebP; a stand-in gif2webp
+        # that always writes an oversized file makes that case deterministic.
+        stub_dir = os.path.join(self.repo, "stub")
+        os.makedirs(stub_dir)
+        stub = os.path.join(stub_dir, "gif2webp")
+        with open(stub, "w") as fh:
+            fh.write('#!/bin/sh\nwhile [ "$1" != "-o" ]; do shift; done\nhead -c 100000 /dev/zero > "$2"\n')
+        os.chmod(stub, 0o755)
+        self.image("src/a/tiny.gif", TINY_GIF_B64)
+        self.text("src/a/index.md", "![Tiny](./tiny.gif)\n")
+        env = dict(os.environ, PATH=stub_dir + os.pathsep + os.environ["PATH"])
+        r = subprocess.run([sys.executable, os.path.join(self.repo, "scripts", "convert_images_to_webp.py")],
+                           cwd=self.repo, capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("kept as GIF", r.stdout)
+        self.assertTrue(os.path.exists(self.path("src/a/tiny.gif")))
+        self.assertFalse(os.path.exists(self.path("src/a/tiny.webp")))
+        self.assertEqual(self.text("src/a/index.md"), "![Tiny](./tiny.gif)\n")
+
+    def test_keep_originals(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.text("src/a/index.md", "![Dot](./dot.png)\n")
+        self.assertEqual(self.run_script("--keep-originals").returncode, 0)
+        self.assertTrue(os.path.exists(self.path("src/a/dot.png")))
+        self.assertTrue(os.path.exists(self.path("src/a/dot.webp")))
+        self.assertEqual(self.text("src/a/index.md"), "![Dot](./dot.webp)\n")
+
+    def test_only_given_files_are_converted(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.image("src/a/box.jpg", JPG_B64)
+        self.assertEqual(self.run_script(self.path("src/a/dot.png")).returncode, 0)
+        self.assertTrue(os.path.exists(self.path("src/a/dot.webp")))
+        self.assertTrue(os.path.exists(self.path("src/a/box.jpg")))
+        self.assertFalse(os.path.exists(self.path("src/a/box.webp")))
+
+    def test_existing_webp_stops_everything(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.image("src/a/box.jpg", JPG_B64)
+        self.image("src/a/dot.webp", PNG_B64)  # clash: any content
+        self.text("src/a/index.md", "![Box](./box.jpg)\n")
+        r = self.run_script()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("already exists", r.stderr)
+        self.assertFalse(os.path.exists(self.path("src/a/box.webp")), "nothing should be converted")
+        self.assertEqual(self.text("src/a/index.md"), "![Box](./box.jpg)\n")
+
+    # references
+    def test_reference_from_another_folder(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.text("src/b/c/index.md", '![Dot](../../a/dot.png "Dot")\n')
+        self.run_script()
+        self.assertEqual(self.text("src/b/c/index.md"), '![Dot](../../a/dot.webp "Dot")\n')
+
+    def test_public_folder_references(self):
+        self.image("src/public/logo.png", PNG_B64)
+        self.text("src/a/index.md", '<PublicImage src="logo.png" title="Logo" />\n')
+        self.text("src/.vitepress/components/Banner.vue", "<img :src=\"withBase('/logo.png')\">\n")
+        self.run_script()
+        self.assertEqual(self.text("src/a/index.md"), '<PublicImage src="logo.webp" title="Logo" />\n')
+        self.assertEqual(self.text("src/.vitepress/components/Banner.vue"), "<img :src=\"withBase('/logo.webp')\">\n")
+
+    def test_text_that_is_not_a_link_to_a_converted_file_is_unchanged(self):
+        self.image("src/a/photo.jpg", JPG_B64)
+        page = ("![Photo](./photo.jpg)\n"
+                "![Other](./my-photo.jpg)\n"                     # similar name, file does not exist
+                "The app saves photos as `image.jpg`.\n"         # prose example
+                "The file extension (`.jpg`) is added.\n"
+                "![Remote](https://example.com/photo.jpg)\n")    # external URL
+        self.text("src/a/index.md", page)
+        self.run_script()
+        self.assertEqual(self.text("src/a/index.md"), page.replace("(./photo.jpg)", "(./photo.webp)"))
+
+    def test_same_name_in_another_folder_is_not_confused(self):
+        self.image("src/a/photo.jpg", JPG_B64)
+        self.image("src/b/photo.jpg", JPG_B64)
+        self.text("src/a/index.md", "![A](./photo.jpg)\n![B](../b/photo.jpg)\n")
+        self.run_script(self.path("src/a/photo.jpg"))
+        self.assertEqual(self.text("src/a/index.md"), "![A](./photo.webp)\n![B](../b/photo.jpg)\n")
+
+    def test_file_names_with_spaces(self):
+        # e.g. macOS screenshots: "Screenshot 2026-12-08 at 10.32.11.png"
+        self.image("src/a/Screenshot 2026-12-08 at 10.32.11.png", PNG_B64)
+        self.image("src/a/my shot.png", PNG_B64)
+        self.image("src/a/other shot.png", PNG_B64)
+        self.text("src/a/index.md", '![A](<./Screenshot 2026-12-08 at 10.32.11.png> "A")\n'
+                                    '![B](./my%20shot.png)\n'
+                                    '<img src="other shot.png">\n')
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.text("src/a/index.md"), '![A](<./Screenshot 2026-12-08 at 10.32.11.webp> "A")\n'
+                                                      '![B](./my%20shot.webp)\n'
+                                                      '<img src="other shot.webp">\n')
+        self.assertTrue(os.path.exists(self.path("src/a/Screenshot 2026-12-08 at 10.32.11.webp")))
+
+    def test_original_kept_if_a_link_could_not_be_updated(self):
+        self.image("src/a/my shot.png", PNG_B64)
+        self.text("src/a/index.md", "![Bad](./my shot.png)\n")  # spaces without <...>: not recognised
+        r = self.run_script()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("WARNING: kept src/a/my shot.png", r.stderr)
+        self.assertIn("src/a/index.md:1", r.stderr)
+        self.assertTrue(os.path.exists(self.path("src/a/my shot.png")), "original must not be deleted")
+
+    def test_line_endings_are_kept(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.text("src/a/index.md", "Intro\r\n![Dot](./dot.png)\r\nEnd\r\n")
+        self.text("src/a/unix.md", "Intro\n![Dot](./dot.png)\n")
+        self.run_script()
+        self.assertEqual(self.text("src/a/index.md"), "Intro\r\n![Dot](./dot.webp)\r\nEnd\r\n")
+        self.assertEqual(self.text("src/a/unix.md"), "Intro\n![Dot](./dot.webp)\n")
+
+    def test_query_and_anchor_suffix(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.text("src/a/index.md", "![Dot](./dot.png#center)\n")
+        self.run_script()
+        self.assertEqual(self.text("src/a/index.md"), "![Dot](./dot.webp#center)\n")
+
+    def test_svg_and_ico_untouched(self):
+        self.text("src/a/icon.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
+        self.image("src/public/favicon.ico", PNG_B64)
+        self.assertEqual(self.run_script().returncode, 0)
+        self.assertTrue(os.path.exists(self.path("src/a/icon.svg")))
+        self.assertTrue(os.path.exists(self.path("src/public/favicon.ico")))
+
+    # --check (used by CI)
+    def test_check_fails_on_png_or_jpg_and_changes_nothing(self):
+        self.image("src/a/dot.png", PNG_B64)
+        r = self.run_script("--check")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("src/a/dot.png", r.stdout)
+        self.assertFalse(os.path.exists(self.path("src/a/dot.webp")))
+
+    def test_check_passes_with_only_webp_svg_and_gif(self):
+        self.image("src/a/anim.gif", GIF_B64)
+        self.text("src/a/icon.svg", "<svg/>")
+        self.image("src/a/dot.webp", PNG_B64)
+        self.assertEqual(self.run_script("--check").returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

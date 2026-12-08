@@ -65,7 +65,7 @@ SLYR tool offers Community and Licensed version:
 
 Full comparison of the version can be found on North Road's [SLYR project page](https://north-road.com/slyr/). 
 
-![SLYR logo](./slyr.png "SLYR logo")
+![SLYR logo](./slyr.webp "SLYR logo")
 
 
 ### Domains 
@@ -101,7 +101,7 @@ Book a short video call with our <MerginMapsEmail id="sales" desc="sales team" /
 
 If you are looking for a professional partner to migrate your workflow, ask our <MainDomainNameLink id="partners" desc="partners network"/>  or <LutraConsultingWeb />, the developers of <MainPlatformName />.
 
-<PublicImage src="lutra-logo.png" title="Lutra Consulting Ltd. logo" style="width:50%" />
+<PublicImage src="lutra-logo.webp" title="Lutra Consulting Ltd. logo" style="width:50%" />
 
 ## Credits
 

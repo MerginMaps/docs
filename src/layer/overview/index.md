@@ -25,7 +25,7 @@ Attributes forms can be configured using <QGISHelp ver="latest" link="user_manua
 
 Each data type has a default widget: for instance, text fields use *Text edit* widget by default and are filled in by manually typing the value, while date fields use *Date/Time* widget and the value is selected using a calendar pop-up.
 
-![QGIS Layer Properties Attributes Form tab](./qgis-attributes-form.gif "QGIS Layer Properties Attributes Form tab")
+![QGIS Layer Properties Attributes Form tab](./qgis-attributes-form.webp "QGIS Layer Properties Attributes Form tab")
 
 ## Layout and configuration
 

@@ -22,6 +22,7 @@ Use GitHub Pull Requests to propose changes, we will review and merge your chang
 
  - Create Pull Request to `main` branch
  - If you have changed any anchors/deleted pages atc, update REDIRECTS file
+ - Add images as `webp`, see [Images](#images) below
  - Core Documentation team will review the Pull Request
  - Request will be merged to main and you can check it on [staging deployment](https://dev.merginmaps.com/docs)
  - After repository is tagged, it is going live on [live](https://merginmaps.com/docs)
@@ -49,6 +50,20 @@ docker compose up mm-docs
 ```
 
 The minimum required version of Node.js is 18.
+
+## Images
+
+Images in `src/` must be `webp`. Vector graphics stay `svg` and the favicon stays `ico`.
+
+**The easy way: let GitHub convert them.** Add `png`, `jpg` or `gif` images to a branch and link them
+as usual, e.g. `![Alt text](./my-image.png "Title")`. When you push (or upload through the GitHub website),
+the [Convert images to WebP](.github/workflows/convert-images.yml) workflow converts them, updates the
+links and adds a commit "Convert images to WebP" to your branch, usually within a couple of minutes.
+Pull the branch before you continue working locally. Nothing needs to be installed.
+If the workflow fails, its summary lists the links it could not update; nothing is changed in that case.
+
+The `Checks` workflow fails if a `png` or `jpg` file is left in `src/` (it checks `main` and the commits made by
+the conversion workflow). To test the script itself, run `python3 scripts/test-convert-images-to-webp.py -v`.
 
 ## Translations
 

@@ -109,7 +109,7 @@ You also have to update your remote fork before starting the work:
 
 If you see a typo or other issue on a page that can be easily fixed, you can scroll to the bottom of the page to see a footer similar to this
 
-![Mergin Maps documentation page footer](./footer-docs.jpg "Mergin Maps documentation page footer")
+![Mergin Maps documentation page footer](./footer-docs.webp "Mergin Maps documentation page footer")
 
 Use the **Help us improve this page** link to go to the editable Markdown source of the page. If you are not in the <MainPlatformName /> core documentation team, you will also need to work on [fork](#when-fork-is-needed) to be able to proceed.
 
@@ -159,7 +159,7 @@ For users that are referenced in the documentation (e.g. screenshots or in texts
 
 To reference online images, we can use, e.g.:
 
-![Mergin Maps sample image](./sample-pic.jpg "Mergin Maps sample image")
+![Mergin Maps sample image](./sample-pic.webp "Mergin Maps sample image")
 
 ### Documentation folder structure
 Every section of the docs (e.g. Get Started, Install & Sign Up, Manage Account & Project, ...) has its folder.
@@ -184,7 +184,19 @@ Images should be located in the same folder as the Markdown `index.md` file that
 
 Every image used in the docs should have an associated Gimp `.xcf` file containing the original, full resolution image.
 
-Images should be exported to `webp` (preferable) or `jpg` format. Their size should not exceed 150kb. Only images where zoomed detail is important can have bigger size.
+Images must be in `webp` format (vector graphics can stay `svg`). Their size should not exceed 150kb. Only images where zoomed detail is important can have bigger size.
+
+The easiest way: add `png`, `jpg` or `gif` images to your branch and link them as usual. When you push or upload them on GitHub, they are converted to `webp` automatically, the links are updated and a commit "Convert images to WebP" is added to your branch within a couple of minutes. Pull the branch before you continue working locally.
+
+You can also export to `webp` directly from Gimp, or convert on your computer with our script, which also updates the references in the Markdown files:
+
+```bash
+# macOS: brew install webp | Ubuntu: sudo apt install webp
+python3 scripts/convert_images_to_webp.py                      # converts all PNG, JPG and GIF files in src/
+python3 scripts/convert_images_to_webp.py src/layer/photos/a.png  # converts only the given files
+```
+
+The script converts `png` and `gif` files without any loss, and `jpg` files without loss where that does not make the file bigger, otherwise at high quality. A `gif` stays `gif` if `webp` would be bigger. If a file name contains spaces, link it as `![image alt text](<./my image.png> "image title")`.
 
 Screenshots of **QGIS** should:
 - be taken with the window sized at 1024x768
@@ -212,7 +224,7 @@ Relevant parts of images should be highlighted as follows:
 
 Every image used in the docs should have a title and alt text (except for decorative images like icons that are not part of docs):
 
-`![image alt text](./myimage.png "image title")`
+`![image alt text](./myimage.webp "image title")`
 
 The image *title* attribute is visible on mouse-over. It displays the title over the image.
 
@@ -270,12 +282,12 @@ To reference a header/anchor, use `#`, e.g.:
 ### Referencing images
 Images are referenced using relative paths, e.g.:
 
-- `![image alt text](./myimage.jpg "image title")` if the image is in the same folder as the Markdown file
-- `![image alt text](../../section/myimage.jpg "image title")` if the image is in a different folder then the Markdown file
+- `![image alt text](./myimage.webp "image title")` if the image is in the same folder as the Markdown file
+- `![image alt text](../../section/myimage.webp "image title")` if the image is in a different folder then the Markdown file
 
-For global pictures/assets placed in `/src/public/` use custom component `<PublicImage />`, e.g. `<PublicImage src="lutra-logo.png" title="Lutra Consulting Ltd. logo" />`:
+For global pictures/assets placed in `/src/public/` use custom component `<PublicImage />`, e.g. `<PublicImage src="lutra-logo.webp" title="Lutra Consulting Ltd. logo" />`:
 
-<PublicImage src="lutra-logo.png" title="Lutra Consulting Ltd. logo" />
+<PublicImage src="lutra-logo.webp" title="Lutra Consulting Ltd. logo" />
 
 ### Tip/Warning/Info/Error/Note box
 Use tip, warning, error or details note box when relevant. It is recommended to use a [custom title](#custom-titles-for-info-boxes).
@@ -546,7 +558,7 @@ With a clear picture of how the structure of content will change in a given rele
     - Add a new line to the REDIRECTS file to point requests somewhere sensible
     - Check if existing lines in the REDIRECTS file point to the deleted page
         - If so, update those targets to point somewhere sensible
-- **Renamed images** (e.g. `.png`, `.jpg`) **and deleted data files** (e.g. `.json`, `.zip`):
+- **Renamed images** (e.g. `.webp`, `.svg`) **and deleted data files** (e.g. `.json`, `.zip`):
     - We ignore these for the time being
 - **General checks**
     - Ensure source and destination URLs are separated by a single tab, not spaces
@@ -564,12 +576,12 @@ We can do this by comparing the current state of the _main_ branch with the last
     * Use the latest tag on the left
     * Use _main_ on the right
     
-    ![GitHub comparing changes](./comparing-changes-1.jpg "GitHub comparing changes")
+    ![GitHub comparing changes](./comparing-changes-1.webp "GitHub comparing changes")
 
 2. Scroll down a little and click where it says _**224 changed files**_ or similar
 
     You should now see a nice summary below of files which have been added, renamed or deleted
     
-    ![GitHub summary of changes](./comparing-changes-2.jpg "GitHub summary of changes")
+    ![GitHub summary of changes](./comparing-changes-2.webp "GitHub summary of changes")
 
 You can now see which content has been changed.
