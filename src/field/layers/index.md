@@ -65,4 +65,4 @@ Tap on the record to zoom to the feature on the map and display its form.
 ![Mergin Maps mobile app browse data](./mobile-app-search-data.webp "Mergin Maps mobile app browse data")
 
 
-![Test](<./test shot.png> "Test")
+![Test](<./test shot.webp> "Test")
