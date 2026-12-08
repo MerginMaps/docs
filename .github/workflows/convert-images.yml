@@ -1,14 +1,17 @@
 # Converts the PNG/JPG/GIF images of a pull request into WebP, updates the
 # Markdown/Vue references to them and commits the result back to the PR branch
-# in one commit. It runs when the PR is opened (or reopened / marked ready for
-# review) and again only when later pushes add more images.
-# Contributors can add images in any of these formats and do not need to
-# install anything. See "Images" in README.md.
+# in one commit. It runs when the PR is opened and on later pushes while the PR
+# still contains PNG/JPG/GIF changes; it only commits when there is something
+# to convert. Contributors do not need to install anything.
+# PRs from forks are skipped (their token cannot push); the "Find images that
+# are not WebP" check in checks.yml catches any PNG/JPG that reaches main.
+# To debug a failed run: the job summary shows the script's output; rerun it
+# locally with `python3 scripts/convert_images_to_webp.py <the listed files>`.
 name: Convert images to WebP
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, synchronize]
+    types: [opened, reopened, synchronize]
     paths:
       - 'src/**/*.png'
       - 'src/**/*.PNG'
@@ -24,15 +27,11 @@ concurrency:
   group: convert-images-${{ github.event.pull_request.number }}
   cancel-in-progress: false
 
-# contents: push the converted images. actions: re-run the Checks workflow,
-# because commits pushed with the workflow token do not trigger workflows.
 permissions:
   contents: write
-  actions: write
 
 jobs:
   convert:
-    # PRs from forks get a read-only token and cannot be pushed to.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
@@ -48,7 +47,6 @@ jobs:
       run: |
         sudo apt-get update -q
         sudo apt-get install -y -q webp
-        cwebp -version
 
     # Every image added or changed in the pull request compared to its base
     # branch (not only in the last push, so nothing is missed).
@@ -63,7 +61,7 @@ jobs:
         echo "count=$(wc -l < "$RUNNER_TEMP/images.txt")" >> "$GITHUB_OUTPUT"
 
     # shell: bash adds pipefail, so a failure of the script is not hidden by tee.
-    # The script fails (and nothing is committed) if a link could not be updated.
+    # The script fails (and nothing is committed) if anything could not be done.
     - name: Convert
       if: steps.find.outputs.count != '0'
       shell: bash
@@ -83,13 +81,6 @@ jobs:
         git commit -q -m "Convert images to WebP" -m "$(grep -E '^\[' "$RUNNER_TEMP/log.txt")"
         # If someone pushed in the meantime, put this commit on top of theirs.
         git push origin "HEAD:$BRANCH" || { git pull --rebase origin "$BRANCH" && git push origin "HEAD:$BRANCH"; }
-        echo "pushed=true" >> "$GITHUB_ENV"
-
-    - name: Run the checks on the converted commit
-      if: env.pushed == 'true'
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: gh workflow run checks.yml --ref "$BRANCH"
 
     - name: Summary
       if: always() && steps.find.outputs.count != '0'
@@ -104,7 +95,7 @@ jobs:
           else
             echo "### Images could not be converted"
             echo
-            echo "Nothing was changed. See the WARNING lines below: fix those links (or ask for help) and push again."
+            echo "Nothing was changed. See the error and WARNING lines below, fix them (or ask for help) and push again."
           fi
           echo
           echo '```'

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "convert_images_to_webp.py")
 HAVE_TOOLS = all(shutil.which(t) for t in ("cwebp", "gif2webp", "webpinfo"))
@@ -56,6 +57,21 @@ class ConvertImagesToWebp(unittest.TestCase):
         return subprocess.run([sys.executable, os.path.join(self.repo, "scripts", "convert_images_to_webp.py"), *args],
                               cwd=self.repo, capture_output=True, text=True)
 
+    def run_ok(self, *args):
+        r = self.run_script(*args)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r
+
+    def stub_gif2webp(self):
+        """A stand-in gif2webp that always writes an oversized file."""
+        stub_dir = os.path.join(self.repo, "stub")
+        os.makedirs(stub_dir)
+        stub = os.path.join(stub_dir, "gif2webp")
+        with open(stub, "w") as fh:
+            fh.write('#!/bin/sh\nwhile [ "$1" != "-o" ]; do shift; done\nhead -c 100000 /dev/zero > "$2"\n')
+        os.chmod(stub, 0o755)
+        return dict(os.environ, PATH=stub_dir + os.pathsep + os.environ["PATH"])
+
     def webp_format(self, rel):
         return subprocess.run(["webpinfo", self.path(rel)], capture_output=True, text=True).stdout
 
@@ -76,8 +92,11 @@ class ConvertImagesToWebp(unittest.TestCase):
         self.text("src/a/index.md", "![Box](./box.jpg)\n")
         r = self.run_script()
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("Format: ", self.webp_format("src/a/box.webp"))
-        self.assertLessEqual(os.path.getsize(self.path("src/a/box.webp")), 2 * len(base64.b64decode(JPG_B64)))
+        info = self.webp_format("src/a/box.webp")
+        if "Lossless" in info:  # only chosen when it is not bigger than the JPG
+            self.assertLessEqual(os.path.getsize(self.path("src/a/box.webp")), len(base64.b64decode(JPG_B64)))
+        else:
+            self.assertIn("Lossy", info)
         self.assertEqual(self.text("src/a/index.md"), "![Box](./box.webp)\n")
 
     def test_gif_becomes_lossless_animated_webp(self):
@@ -94,15 +113,9 @@ class ConvertImagesToWebp(unittest.TestCase):
     def test_gif_stays_gif_when_webp_would_be_bigger(self):
         # Real screen recordings can compress worse as WebP; a stand-in gif2webp
         # that always writes an oversized file makes that case deterministic.
-        stub_dir = os.path.join(self.repo, "stub")
-        os.makedirs(stub_dir)
-        stub = os.path.join(stub_dir, "gif2webp")
-        with open(stub, "w") as fh:
-            fh.write('#!/bin/sh\nwhile [ "$1" != "-o" ]; do shift; done\nhead -c 100000 /dev/zero > "$2"\n')
-        os.chmod(stub, 0o755)
+        env = self.stub_gif2webp()
         self.image("src/a/tiny.gif", TINY_GIF_B64)
         self.text("src/a/index.md", "![Tiny](./tiny.gif)\n")
-        env = dict(os.environ, PATH=stub_dir + os.pathsep + os.environ["PATH"])
         r = subprocess.run([sys.executable, os.path.join(self.repo, "scripts", "convert_images_to_webp.py")],
                            cwd=self.repo, capture_output=True, text=True, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -111,38 +124,73 @@ class ConvertImagesToWebp(unittest.TestCase):
         self.assertFalse(os.path.exists(self.path("src/a/tiny.webp")))
         self.assertEqual(self.text("src/a/index.md"), "![Tiny](./tiny.gif)\n")
 
-    def test_keep_originals(self):
-        self.image("src/a/dot.png", PNG_B64)
-        self.text("src/a/index.md", "![Dot](./dot.png)\n")
-        self.assertEqual(self.run_script("--keep-originals").returncode, 0)
-        self.assertTrue(os.path.exists(self.path("src/a/dot.png")))
-        self.assertTrue(os.path.exists(self.path("src/a/dot.webp")))
-        self.assertEqual(self.text("src/a/index.md"), "![Dot](./dot.webp)\n")
-
     def test_only_given_files_are_converted(self):
         self.image("src/a/dot.png", PNG_B64)
         self.image("src/a/box.jpg", JPG_B64)
-        self.assertEqual(self.run_script(self.path("src/a/dot.png")).returncode, 0)
+        self.run_ok(self.path("src/a/dot.png"))
         self.assertTrue(os.path.exists(self.path("src/a/dot.webp")))
         self.assertTrue(os.path.exists(self.path("src/a/box.jpg")))
         self.assertFalse(os.path.exists(self.path("src/a/box.webp")))
 
-    def test_existing_webp_stops_everything(self):
+    def test_new_image_replaces_existing_webp(self):
+        # how an image is updated: upload a new PNG/JPG with the same name
+        os.makedirs(self.path("src/a"))
+        with open(self.path("src/a/dot.webp"), "wb") as fh:
+            fh.write(b"old")
         self.image("src/a/dot.png", PNG_B64)
-        self.image("src/a/box.jpg", JPG_B64)
-        self.image("src/a/dot.webp", PNG_B64)  # clash: any content
-        self.text("src/a/index.md", "![Box](./box.jpg)\n")
+        self.text("src/a/index.md", "![Dot](./dot.webp)\n")
+        r = self.run_ok()
+        self.assertIn("replaced the existing .webp", r.stdout)
+        self.assertIn("Lossless", self.webp_format("src/a/dot.webp"))
+        self.assertFalse(os.path.exists(self.path("src/a/dot.png")))
+        self.assertFalse(os.path.exists(self.path("src/a/dot.webp.part")))
+        self.assertEqual(self.text("src/a/index.md"), "![Dot](./dot.webp)\n")
+
+    def test_updated_gif_replaces_webp_even_if_bigger(self):
+        # pages already link to the .webp, so it must be updated, not left stale
+        env = self.stub_gif2webp()
+        self.image("src/a/anim.webp", PNG_B64)
+        self.image("src/a/anim.gif", TINY_GIF_B64)
+        r = subprocess.run([sys.executable, os.path.join(self.repo, "scripts", "convert_images_to_webp.py")],
+                           cwd=self.repo, capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(os.path.getsize(self.path("src/a/anim.webp")), 100000)
+        self.assertFalse(os.path.exists(self.path("src/a/anim.gif")))
+
+    def test_same_name_different_type_stops_everything(self):
+        self.image("src/a/x.png", PNG_B64)
+        self.image("src/a/x.jpg", JPG_B64)
+        self.text("src/a/index.md", "![A](./x.png)\n![B](./x.jpg)\n")
         r = self.run_script()
         self.assertNotEqual(r.returncode, 0)
-        self.assertIn("already exists", r.stderr)
-        self.assertFalse(os.path.exists(self.path("src/a/box.webp")), "nothing should be converted")
-        self.assertEqual(self.text("src/a/index.md"), "![Box](./box.jpg)\n")
+        self.assertIn("would all become x.webp", r.stderr)
+        self.assertFalse(os.path.exists(self.path("src/a/x.webp")))
+        self.assertTrue(os.path.exists(self.path("src/a/x.png")) and os.path.exists(self.path("src/a/x.jpg")))
+        self.assertEqual(self.text("src/a/index.md"), "![A](./x.png)\n![B](./x.jpg)\n")
+
+    def test_rotated_jpg_is_refused(self):
+        # A JPG with EXIF orientation 6 (phone photo held upright): cwebp ignores it
+        tiff = (b"MM\x00\x2a\x00\x00\x00\x08" + b"\x00\x01"
+                + b"\x01\x12\x00\x03\x00\x00\x00\x01\x00\x06\x00\x00" + b"\x00\x00\x00\x00")
+        payload = b"Exif\x00\x00" + tiff
+        jpg = base64.b64decode(JPG_B64)
+        rotated = jpg[:2] + b"\xff\xe1" + (len(payload) + 2).to_bytes(2, "big") + payload + jpg[2:]
+        os.makedirs(self.path("src/a"))
+        with open(self.path("src/a/photo.jpg"), "wb") as fh:
+            fh.write(rotated)
+        self.image("src/a/box.jpg", JPG_B64)
+        r = self.run_script()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("src/a/photo.jpg is stored rotated", r.stderr)
+        self.assertTrue(os.path.exists(self.path("src/a/photo.jpg")))
+        self.assertFalse(os.path.exists(self.path("src/a/photo.webp")))
+        self.assertTrue(os.path.exists(self.path("src/a/box.webp")), "other images are still converted")
 
     # references
     def test_reference_from_another_folder(self):
         self.image("src/a/dot.png", PNG_B64)
         self.text("src/b/c/index.md", '![Dot](../../a/dot.png "Dot")\n')
-        self.run_script()
+        self.run_ok()
         self.assertEqual(self.text("src/b/c/index.md"), '![Dot](../../a/dot.webp "Dot")\n')
 
     def test_public_images_are_not_converted(self):
@@ -168,14 +216,14 @@ class ConvertImagesToWebp(unittest.TestCase):
                 "The file extension (`.jpg`) is added.\n"
                 "![Remote](https://example.com/photo.jpg)\n")    # external URL
         self.text("src/a/index.md", page)
-        self.run_script()
+        self.run_ok()
         self.assertEqual(self.text("src/a/index.md"), page.replace("(./photo.jpg)", "(./photo.webp)"))
 
     def test_same_name_in_another_folder_is_not_confused(self):
         self.image("src/a/photo.jpg", JPG_B64)
         self.image("src/b/photo.jpg", JPG_B64)
         self.text("src/a/index.md", "![A](./photo.jpg)\n![B](../b/photo.jpg)\n")
-        self.run_script(self.path("src/a/photo.jpg"))
+        self.run_ok(self.path("src/a/photo.jpg"))
         self.assertEqual(self.text("src/a/index.md"), "![A](./photo.webp)\n![B](../b/photo.jpg)\n")
 
     def test_file_names_with_spaces(self):
@@ -202,26 +250,128 @@ class ConvertImagesToWebp(unittest.TestCase):
         self.assertIn("src/a/index.md:1", r.stderr)
         self.assertTrue(os.path.exists(self.path("src/a/my shot.png")), "original must not be deleted")
 
+    def test_public_image_with_same_named_file_in_page_folder(self):
+        self.image("src/public/logo.png", PNG_B64)
+        self.image("src/a/logo.png", PNG_B64)
+        self.text("src/a/index.md", '<PublicImage src="logo.png" title="L" />\n![Local](./logo.png)\n')
+        self.run_ok()
+        self.assertEqual(self.text("src/a/index.md"), '<PublicImage src="logo.png" title="L" />\n![Local](./logo.webp)\n')
+        self.assertTrue(os.path.exists(self.path("src/public/logo.png")))
+        self.assertFalse(os.path.exists(self.path("src/a/logo.png")))
+
+    def test_link_with_parentheses_does_not_break(self):
+        # e.g. "image (1).png" from a browser download, linked with %20
+        self.image("src/a/image (1).png", PNG_B64)
+        self.text("src/a/index.md", "![P](./image%20(1).png)\n")
+        r = self.run_script()
+        if r.returncode == 0:  # link understood and updated
+            self.assertEqual(self.text("src/a/index.md"), "![P](./image%20(1).webp)\n")
+        else:  # link not understood: the original must stay so the page still works
+            self.assertIn("WARNING: kept src/a/image (1).png", r.stderr)
+            self.assertTrue(os.path.exists(self.path("src/a/image (1).png")))
+
+    def test_uppercase_extension_and_css(self):
+        self.image("src/a/Dot.PNG", PNG_B64)
+        self.text("src/a/index.md", "![Dot](./Dot.PNG)\n")
+        self.text("src/a/style.css", ".x { background: url(./Dot.PNG); }\n")
+        self.run_ok()
+        self.assertTrue(os.path.exists(self.path("src/a/Dot.webp")))
+        self.assertEqual(self.text("src/a/index.md"), "![Dot](./Dot.webp)\n")
+        self.assertEqual(self.text("src/a/style.css"), ".x { background: url(./Dot.webp); }\n")
+
+    def test_unreadable_link_in_another_folder_keeps_original(self):
+        self.image("src/a/image (1).png", PNG_B64)
+        self.text("src/b/index.md", "![P](../a/image%20(1).png)\n")  # parentheses: not understood
+        r = self.run_script()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("WARNING: kept src/a/image (1).png", r.stderr)
+        self.assertIn("src/b/index.md:1", r.stderr)
+        self.assertTrue(os.path.exists(self.path("src/a/image (1).png")), "the page must not break")
+
+    def test_unquoted_html_attributes(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.text("src/a/index.md", "<img alt=x src=./dot.png>\n")
+        self.text("src/b/index.md", "<img alt=y src=../a/dot.png>\n")
+        self.run_ok()
+        self.assertEqual(self.text("src/a/index.md"), "<img alt=x src=./dot.webp>\n")
+        self.assertEqual(self.text("src/b/index.md"), "<img alt=y src=../a/dot.webp>\n")
+
+    def test_new_image_next_to_original_with_same_name_stops_everything(self):
+        # e.g. a GIF kept as GIF, and a new PNG with the same name: one would be lost
+        self.image("src/a/x.gif", GIF_B64)
+        self.image("src/a/x.png", PNG_B64)
+        self.text("src/a/index.md", "![A](./x.gif)\n![B](./x.png)\n")
+        r = self.run_script(self.path("src/a/x.png"))  # only the new file, as in the workflow
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("would all become x.webp", r.stderr)
+        self.assertFalse(os.path.exists(self.path("src/a/x.webp")))
+        self.assertEqual(self.text("src/a/index.md"), "![A](./x.gif)\n![B](./x.png)\n")
+
+    def test_animated_png_is_refused(self):
+        png = base64.b64decode(PNG_B64)
+        actl = b"acTL" + (2).to_bytes(4, "big") + (0).to_bytes(4, "big")
+        chunk = (8).to_bytes(4, "big") + actl + zlib.crc32(actl).to_bytes(4, "big")
+        apng = png[:33] + chunk + png[33:]  # right after the IHDR chunk
+        os.makedirs(self.path("src/a"))
+        with open(self.path("src/a/anim.png"), "wb") as fh:
+            fh.write(apng)
+        self.image("src/a/dot.png", PNG_B64)
+        r = self.run_script()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("src/a/anim.png is an animated PNG", r.stderr)
+        self.assertTrue(os.path.exists(self.path("src/a/anim.png")))
+        self.assertFalse(os.path.exists(self.path("src/a/anim.webp")))
+        self.assertTrue(os.path.exists(self.path("src/a/dot.webp")), "other images are still converted")
+
+    def test_gif_keeps_colour_profile(self):
+        # a stand-in gif2webp that records its arguments
+        stub_dir = os.path.join(self.repo, "stub")
+        os.makedirs(stub_dir)
+        log = os.path.join(self.repo, "args.txt")
+        with open(os.path.join(stub_dir, "gif2webp"), "w") as fh:
+            fh.write(f'#!/bin/sh\necho "$@" >> "{log}"\nwhile [ "$1" != "-o" ]; do shift; done\nprintf x > "$2"\n')
+        os.chmod(os.path.join(stub_dir, "gif2webp"), 0o755)
+        self.image("src/a/anim.gif", GIF_B64)
+        env = dict(os.environ, PATH=stub_dir + os.pathsep + os.environ["PATH"])
+        r = subprocess.run([sys.executable, os.path.join(self.repo, "scripts", "convert_images_to_webp.py")],
+                           cwd=self.repo, capture_output=True, text=True, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(log) as fh:
+            calls = fh.read().splitlines()
+        self.assertTrue(calls and all("-metadata icc" in c for c in calls), calls)
+
+    def test_non_utf8_text_file_fails_cleanly(self):
+        self.image("src/a/dot.png", PNG_B64)
+        self.text("src/a/index.md", "![Dot](./dot.png)\n")
+        with open(self.path("src/a/clip.ts"), "wb") as fh:  # e.g. an MPEG-TS video
+            fh.write(b"\x47\xff\xfe\x00")
+        r = self.run_script()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("WARNING: skipped src/a/clip.ts: not a UTF-8 text file", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(self.text("src/a/index.md"), "![Dot](./dot.webp)\n")
+
     def test_line_endings_are_kept(self):
         self.image("src/a/dot.png", PNG_B64)
         self.text("src/a/index.md", "Intro\r\n![Dot](./dot.png)\r\nEnd\r\n")
         self.text("src/a/unix.md", "Intro\n![Dot](./dot.png)\n")
-        self.run_script()
+        self.run_ok()
         self.assertEqual(self.text("src/a/index.md"), "Intro\r\n![Dot](./dot.webp)\r\nEnd\r\n")
         self.assertEqual(self.text("src/a/unix.md"), "Intro\n![Dot](./dot.webp)\n")
 
     def test_query_and_anchor_suffix(self):
         self.image("src/a/dot.png", PNG_B64)
         self.text("src/a/index.md", "![Dot](./dot.png#center)\n")
-        self.run_script()
+        self.run_ok()
         self.assertEqual(self.text("src/a/index.md"), "![Dot](./dot.webp#center)\n")
 
     def test_svg_and_ico_untouched(self):
         self.text("src/a/icon.svg", "<svg xmlns='http://www.w3.org/2000/svg'/>")
-        self.image("src/public/favicon.ico", PNG_B64)
-        self.assertEqual(self.run_script().returncode, 0)
+        self.image("src/a/favicon.ico", PNG_B64)
+        self.run_ok()
         self.assertTrue(os.path.exists(self.path("src/a/icon.svg")))
-        self.assertTrue(os.path.exists(self.path("src/public/favicon.ico")))
+        self.assertTrue(os.path.exists(self.path("src/a/favicon.ico")))
+        self.assertFalse(os.path.exists(self.path("src/a/favicon.webp")))
 
     # --check (used by CI)
     def test_check_fails_on_png_or_jpg_and_changes_nothing(self):

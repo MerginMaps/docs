@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - '**'
-  # Started by "Convert images to WebP" after it commits converted images
-  workflow_dispatch:
 
 jobs:
   spellcheck:
@@ -90,10 +88,10 @@ jobs:
       run: |
         ./scripts/unreferenced_images.bash
 
-    # On branches, "Convert images to WebP" converts the images when a pull
-    # request is opened and then starts this workflow (workflow_dispatch).
+    # On branches, "Convert images to WebP" converts the images in pull
+    # requests; this catches anything that still reaches main.
     - name: Find images that are not WebP
-      if: github.event_name == 'workflow_dispatch' || github.ref_name == 'main'
+      if: github.ref_name == 'main'
       run: |
         python3 scripts/convert_images_to_webp.py --check
 

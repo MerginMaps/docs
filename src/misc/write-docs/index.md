@@ -186,7 +186,7 @@ Every image used in the docs should have an associated Gimp `.xcf` file containi
 
 Images must be in `webp` format (vector graphics can stay `svg`). Their size should not exceed 150kb. Only images where zoomed detail is important can have bigger size.
 
-The easiest way: add `png`, `jpg` or `gif` images to your branch and link them as usual. When you open a pull request, they are converted to `webp` automatically, the links are updated and a commit `Convert images to WebP` is added to your branch within a couple of minutes. Images pushed later to the open pull request are converted the same way. Pull the branch before you continue working locally.
+The easiest way: add `png`, `jpg` or `gif` images to your branch and link them as usual. When you open a pull request, they are converted to `webp` automatically, the links are updated and a commit `Convert images to WebP` is added to your branch within a couple of minutes. Images pushed later to the open pull request are converted the same way. If you work in a fork, images are not converted automatically: convert them with the script below or ask a reviewer to do it. Pull the branch before you continue working locally.
 
 You can also export to `webp` directly from Gimp, or convert on your computer with our script, which also updates the references in the Markdown files:
 

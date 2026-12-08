@@ -63,7 +63,7 @@ Images pushed later to the open pull request are converted the same way.
 Pull the branch before you continue working locally. Nothing needs to be installed.
 If the workflow fails, its summary lists the links it could not update; nothing is changed in that case.
 
-The `Checks` workflow fails if a `png` or `jpg` file is left in `src/` outside `src/public/` (it checks `main` and the commits made by the conversion workflow). 
+The `Checks` workflow fails if a `png` or `jpg` file is left in `src/` outside `src/public/` (it checks `main`). 
 
 *Note: "Images in src/public/ stay png: they have fixed URLs that may be linked from outside the docs.*
 
