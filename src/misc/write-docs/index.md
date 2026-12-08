@@ -285,9 +285,9 @@ Images are referenced using relative paths, e.g.:
 - `![image alt text](./myimage.webp "image title")` if the image is in the same folder as the Markdown file
 - `![image alt text](../../section/myimage.webp "image title")` if the image is in a different folder then the Markdown file
 
-For global pictures/assets placed in `/src/public/` use custom component `<PublicImage />`, e.g. `<PublicImage src="lutra-logo.webp" title="Lutra Consulting Ltd. logo" />`:
+For global pictures/assets placed in `/src/public/` use custom component `<PublicImage />`, e.g. `<PublicImage src="lutra-logo.png" title="Lutra Consulting Ltd. logo" />`:
 
-<PublicImage src="lutra-logo.webp" title="Lutra Consulting Ltd. logo" />
+<PublicImage src="lutra-logo.png" title="Lutra Consulting Ltd. logo" />
 
 ### Tip/Warning/Info/Error/Note box
 Use tip, warning, error or details note box when relevant. It is recommended to use a [custom title](#custom-titles-for-info-boxes).

@@ -29,8 +29,8 @@ export default defineComponent({
   data() {
     return {
       title: "Mergin Maps",
-      fullImageUrl: withBase("/banner-full.webp"),
-      smallImageUrl: withBase("/banner-mobile.webp"),
+      fullImageUrl: withBase("/banner-full.png"),
+      smallImageUrl: withBase("/banner-mobile.png"),
       text: "Easy to use field data collection app for QGIS.",
       merginUrl: "https://merginmaps.com/?utm_source=documentation&utm_medium=footer&utm_campaign=docs"
     };

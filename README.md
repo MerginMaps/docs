@@ -62,8 +62,9 @@ links and adds a commit "Convert images to WebP" to your branch, usually within 
 Pull the branch before you continue working locally. Nothing needs to be installed.
 If the workflow fails, its summary lists the links it could not update; nothing is changed in that case.
 
-The `Checks` workflow fails if a `png` or `jpg` file is left in `src/` (it checks `main` and the commits made by
-the conversion workflow). To test the script itself, run `python3 scripts/test-convert-images-to-webp.py -v`.
+The `Checks` workflow fails if a `png` or `jpg` file is left in `src/` outside `src/public/` (it checks `main` and the commits made by the conversion workflow). 
+
+*Note: "Images in src/public/ stay png: they have fixed URLs that may be linked from outside the docs.*
 
 ## Translations
 

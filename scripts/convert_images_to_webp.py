@@ -9,7 +9,9 @@ Convert JPG/PNG/GIF images in src/ to WebP and update the references to them.
               GIF if WebP would be bigger
 
 The colour profile (ICC) is kept. Other metadata (EXIF/XMP) is dropped.
-SVG and ICO files are not touched.
+SVG and ICO files are not touched. Images in src/public/ are not converted:
+they are served at fixed URLs (e.g. /docs/banner-full.png) that may be linked
+from outside the docs.
 
 References are updated in .md, .vue, .ts, .mts, .js, .css and .scss files under
 src/. A reference is updated only when it resolves to a converted file:
@@ -58,7 +60,7 @@ REF_RE = re.compile(
 def find_images():
     found = []
     for root, dirs, files in os.walk(SRC):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and os.path.join(root, d) != PUBLIC]
         for f in files:
             if f.lower().endswith(CONVERT_EXT):
                 found.append(os.path.join(root, f))
@@ -174,6 +176,10 @@ def main():
     outside = [p for p in images if os.path.commonpath([p, SRC]) != SRC]
     if outside:
         sys.exit("Only images inside " + SRC + " can be converted:\n  " + "\n  ".join(outside))
+    public = [p for p in images if os.path.commonpath([p, PUBLIC]) == PUBLIC]
+    for p in public:
+        print(f"Skipped {os.path.relpath(p, REPO)}: images in src/public/ keep their format (fixed public URLs).")
+    images = [p for p in images if p not in public]
 
     if args.check:
         # GIFs are not reported: some stay GIF because they are smaller that way.

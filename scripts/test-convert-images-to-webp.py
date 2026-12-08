@@ -145,13 +145,20 @@ class ConvertImagesToWebp(unittest.TestCase):
         self.run_script()
         self.assertEqual(self.text("src/b/c/index.md"), '![Dot](../../a/dot.webp "Dot")\n')
 
-    def test_public_folder_references(self):
+    def test_public_images_are_not_converted(self):
+        # src/public/ files have fixed URLs that may be linked from outside the docs
         self.image("src/public/logo.png", PNG_B64)
-        self.text("src/a/index.md", '<PublicImage src="logo.png" title="Logo" />\n')
-        self.text("src/.vitepress/components/Banner.vue", "<img :src=\"withBase('/logo.png')\">\n")
-        self.run_script()
-        self.assertEqual(self.text("src/a/index.md"), '<PublicImage src="logo.webp" title="Logo" />\n')
-        self.assertEqual(self.text("src/.vitepress/components/Banner.vue"), "<img :src=\"withBase('/logo.webp')\">\n")
+        page = '<PublicImage src="logo.png" title="Logo" />\n'
+        self.text("src/a/index.md", page)
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(os.path.exists(self.path("src/public/logo.png")))
+        self.assertFalse(os.path.exists(self.path("src/public/logo.webp")))
+        self.assertEqual(self.text("src/a/index.md"), page)
+        r = self.run_script(self.path("src/public/logo.png"))  # also when given explicitly
+        self.assertIn("Skipped src/public/logo.png", r.stdout)
+        self.assertFalse(os.path.exists(self.path("src/public/logo.webp")))
+        self.assertEqual(self.run_script("--check").returncode, 0)
 
     def test_text_that_is_not_a_link_to_a_converted_file_is_unchanged(self):
         self.image("src/a/photo.jpg", JPG_B64)

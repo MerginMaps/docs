@@ -4,10 +4,10 @@
       <img class="app_store" :src="withBase('/app_store_badge_black.svg')" alt="Download on the App Store">
     </a>
     <a href='https://play.google.com/store/apps/details?id=uk.co.lutraconsulting' target="_blank" rel="noopener noreferrer" @click="gtmEvent('google')" class="google-play-btn">
-      <img class="google_play" :src="withBase('/google-play-badge.webp')" alt="Get it on Google Play">
+      <img class="google_play" :src="withBase('/google-play-badge.png')" alt="Get it on Google Play">
     </a>
     <a href='https://github.com/MerginMaps/mobile/releases/latest' target="_blank" rel="noopener noreferrer" @click="gtmEvent('windows')">
-      <img class="windows" :src="withBase('/app_download_windows.webp')" alt="Available on Windows">
+      <img class="windows" :src="withBase('/app_download_windows.png')" alt="Available on Windows">
     </a>
   </div>
 </template>
