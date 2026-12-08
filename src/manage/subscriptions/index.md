@@ -19,7 +19,7 @@ Even if you still use a plan that is no longer offered, features included in thi
 
 [Owners](../permissions/#workspace-member-roles-and-project-permissions) of the workspace can find the overview of the subscription plan, such as storage usage, number of projects and number of users in the workspace in the [**Subscription**](../dashboard/#subscriptions) tab on the <DashboardShortLink />. 
 
-![Mergin Maps Dashboard Subscription tab](../dashboard/mergin-maps-dashboard-subscriptions.jpg "Mergin Maps Dashboard Subscription tab")
+![Mergin Maps Dashboard Subscription tab](../dashboard/mergin-maps-dashboard-subscriptions.webp "Mergin Maps Dashboard Subscription tab")
 
 ## Subscriptions management portal
 Subscriptions, payments and billing information are managed in our subscription management portal. 
@@ -28,7 +28,7 @@ Subscriptions, payments and billing information are managed in our subscription 
 - from [Mergin Maps dashboard](#accessing-subscription-management-portal-from-mergin-maps-dashboard) by owners of a workspace
 - [using a link](#accessing-subscription-management-portal-directly-without-mergin-maps-account) by a person that has access to the email used in billing information
 
-![Mergin Maps subscription plan overview](./stripe-merginmaps-subcription.jpg "Mergin Maps subscription plan overview")
+![Mergin Maps subscription plan overview](./stripe-merginmaps-subcription.webp "Mergin Maps subscription plan overview")
 
 When logged into the portal, you can [update](#how-to-change-a-subscription) or [cancel](#how-to-cancel-a-subscription) your subscription, see upcoming charges, review your [billing and payment information](#billing-information-and-payment-method) and access [payment history and invoices](#invoices-and-payment-history).
 
@@ -37,7 +37,7 @@ If you are the owner of a workspace, you can access the subscription management 
 
 To access the portal, navigate to the **Subscription** tab and click on **Manage Subscription**. You will be redirected to the subscription management portal.
 
-![Mergin Maps Dashboard manage subscription](./dashboard-manage-subscriptions.jpg "Mergin Maps Dashboard manage subscription")
+![Mergin Maps Dashboard manage subscription](./dashboard-manage-subscriptions.webp "Mergin Maps Dashboard manage subscription")
 
 
 ### Accessing subscription management portal directly (without Mergin Maps account)
@@ -49,7 +49,7 @@ To access the portal directly:
 1. Navigate to the [**subscription management portal**](https://payments.merginmaps.com/p/login/14keYH711d32dz2144)
 
 2. Enter the **email** that is used in your [billing information](#billing-information-and-payment-method) and click on **Send**
-   ![Logging in to stripe with an email](./stripe-sign-in.jpg "Logging in to stripe with an email")
+   ![Logging in to stripe with an email](./stripe-sign-in.webp "Logging in to stripe with an email")
 
 3. You will get an email with a login link. Click on the link in the email and you will be redirected to the portal.
 
@@ -71,7 +71,7 @@ We support students, educators and registered non-profit organisations.
 
 Visit <MainDomainNameLink id="pricing" desc="Mergin Maps pricing page"/>, where you can request free *Academia* plan or *Non-profit* plan.
 
-![Mergin Maps Request Academia or Non-profit plan](./academia-non-profit-plan.jpg "Mergin Maps Request Academia or Non-profit plan")
+![Mergin Maps Request Academia or Non-profit plan](./academia-non-profit-plan.webp "Mergin Maps Request Academia or Non-profit plan")
 
 Click on the **Sign Up Now** button and fill out the form. We will review your application and if you meet our conditions, your workspace will get the Academia or Non-profit plan.
 
@@ -79,7 +79,7 @@ Click on the **Sign Up Now** button and fill out the form. We will review your a
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
 
 2. In the *Current subscription* section, click on the **Update subscription** button
-   ![Update Mergin Maps subscription plan](./stripe-update-subscription.jpg "Update Mergin Maps subscription plan")
+   ![Update Mergin Maps subscription plan](./stripe-update-subscription.webp "Update Mergin Maps subscription plan")
    
 3. Choose a *Monthly* or *Yearly* billing, select your new plan and **Continue**
    
@@ -89,7 +89,7 @@ Click on the **Sign Up Now** button and fill out the form. We will review your a
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
 
 2. In the *Current subscription* section, click on **Cancel subscription**
-   ![Cancel Mergin Maps Subscription](./stripe-cancel-subscription.jpg "Cancel Mergin Maps Subscription")
+   ![Cancel Mergin Maps Subscription](./stripe-cancel-subscription.webp "Cancel Mergin Maps Subscription")
    
 3. Review the details and confirm that you want to cancel the plan by clicking **Cancel subscription**.
 
@@ -99,7 +99,7 @@ Click on the **Sign Up Now** button and fill out the form. We will review your a
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
 
 2. Here, you can see current billing information and payment method
-   ![Payment method and billing information](./stripe-billing-info-payment-method.jpg "Payment method and billing information")
+   ![Payment method and billing information](./stripe-billing-info-payment-method.webp "Payment method and billing information")
 
 :::warning
 All billing-related information such as invoices or failed payments notifications will be sent to the email that is entered in the billing information.
@@ -115,7 +115,7 @@ The billing details associated with your subscription can be changed through the
 2. Here, you can see your current billing details. 
    
    Click on **Update information** to change it.
-   ![Subscription management portal Update billing information](./stripe-update-billing-info.jpg "Subscription management - Update billing information")
+   ![Subscription management portal Update billing information](./stripe-update-billing-info.webp "Subscription management - Update billing information")
 
 :::warning
 All billing-related information such as invoices or failed payments notifications will be sent to the email that is entered in the billing information.
@@ -133,7 +133,7 @@ You might want to change it later, e.g. to use a different card or when [transfe
 2. Here, you can see your current [payment methods](#billing-information-and-payment-method). 
    - to add a new card, click on **Add payment method** and fill out the details
    - to remove a card from your profile, click on the button next to the card and click **Delete**
-   ![Add payment method](./stripe-add-payment-method.jpg "Add payment method")
+   ![Add payment method](./stripe-add-payment-method.webp "Add payment method")
 
 :::warning
 Any active subscription requires a payment method. 
@@ -145,8 +145,8 @@ A card can be deleted only if there is another payment method available. To repl
 1. Navigate to the [subscription management portal](#subscriptions-management-portal)
 
 2. Here you can find the overview of payment history and invoices at the bottom of the page
-   ![Invoices and Payment History](./invoices-history.jpg "Invoices and Payment History")
+   ![Invoices and Payment History](./invoices-history.webp "Invoices and Payment History")
 
 4. Click on a payment to download your invoice or receipt.
-   ![Mergin Maps Invoice](./invoice-receipt.jpg "Mergin Maps Invoice")
+   ![Mergin Maps Invoice](./invoice-receipt.webp "Mergin Maps Invoice")
 

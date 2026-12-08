@@ -35,7 +35,7 @@ If you want to inspect what has changed before synchronising, tap on the **More*
 
 Here, you will see the overview of your local changes.
 
-![Mergin maps mobile app Local changes](../mobile-app-ui/mobile-app-local-changes.jpg "Mergin maps mobile app Local changes")
+![Mergin maps mobile app Local changes](../mobile-app-ui/mobile-app-local-changes.webp "Mergin maps mobile app Local changes")
 
 ## Automatic synchronisation
 You can use automatic synchronisation to keep your project up to date automatically, without the need to press a button. Changes in the project will be synchronised periodically during the survey, every time the project is opened and also when the app is reopened from the background.

@@ -88,6 +88,13 @@ jobs:
       run: |
         ./scripts/unreferenced_images.bash
 
+    # On branches, "Convert images to WebP" converts the images in pull
+    # requests; this catches anything that still reaches main.
+    - name: Find images that are not WebP
+      if: github.ref_name == 'main'
+      run: |
+        python3 scripts/convert_images_to_webp.py --check
+
   redirects_check:
     runs-on: ubuntu-latest
     steps:

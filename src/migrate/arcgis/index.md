@@ -65,7 +65,7 @@ SLYR tool offers Community and Licensed version:
 
 Full comparison of the version can be found on North Road's [SLYR project page](https://north-road.com/slyr/). 
 
-![SLYR logo](./slyr.png "SLYR logo")
+![SLYR logo](./slyr.webp "SLYR logo")
 
 
 ### Domains 

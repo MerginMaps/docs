@@ -10,8 +10,8 @@ For decimal numbers, it can sometimes be useful to use the [Text edit](#text-edi
 
 |<div style="width:150px"> Widget </div> |Preview in the <MobileAppNameShort />|
 |:---:|:---:|
-| Editable range  | ![Mergin Maps mobile app numeric field form](./mobile-form-number-editable-preview.jpg "Mergin Maps mobile app numeric field form")  |
-| Slider  | ![Mergin Maps mobile app slider field form](./mobile-form-number-slider-preview.jpg "Mergin Maps mobile app slider field form")  |
+| Editable range  | ![Mergin Maps mobile app numeric field form](./mobile-form-number-editable-preview.webp "Mergin Maps mobile app numeric field form")  |
+| Slider  | ![Mergin Maps mobile app slider field form](./mobile-form-number-slider-preview.webp "Mergin Maps mobile app slider field form")  |
 | Decimal numbers - Text edit | ![Mergin Maps mobile app decimal field form](./mobile-form-decimal-preview.webp "Mergin Maps mobile app decimal field form")  |
 
 :::tip Example project available
@@ -41,7 +41,7 @@ To set up the **Editable Range widget**:
 
 In the <MobileAppNameShort />, the numbers can be entered manually or by using the +/- buttons:
 
-![Mergin Maps mobile app number range field form](./mobile-form-editable-range.jpg "Mergin Maps mobile app number range field form")
+![Mergin Maps mobile app number range field form](./mobile-form-editable-range.webp "Mergin Maps mobile app number range field form")
 
 ## Slider
 To set up the **Slider**:
@@ -58,7 +58,7 @@ To set up the **Slider**:
    Therefore we recommend always defining appropriate minimum, maximum, and step values for the slider.
    :::
    
-   ![QGIS number range field form](./qgis-form-number-range-slider.jpg "QGIS number range field form")
+   ![QGIS number range field form](./qgis-form-number-range-slider.webp "QGIS number range field form")
 
    For *decimal numbers*, the **Precision** (the number of decimal digits) needs to be specified in the **Advanced Options** of the widget, so that the **Minimum**, **Maximum**, and **Step** values can be set as decimal numbers.
    
@@ -68,7 +68,7 @@ To set up the **Slider**:
 
 In the <MobileAppNameShort />, the **Slider** looks like this. The number can be filled in by moving the slider:
 
-![Mergin Maps mobile app number range field form](./mobile-form-range-slider.jpg "Mergin Maps mobile app number range field form")
+![Mergin Maps mobile app number range field form](./mobile-form-range-slider.webp "Mergin Maps mobile app number range field form")
 
 ## Text edit
 The **Text edit** widget can be used for a simple entry of a decimal number.

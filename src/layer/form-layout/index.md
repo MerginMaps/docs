@@ -21,7 +21,7 @@ QGIS Drag and Drop designer is an easy tool for defining the form layouts:
 
 5. Click **OK** to confirm your changes.
 
-![QGIS drag and drop form designer](./qgis-drag-n-drop.gif "QGIS drag and drop form designer")
+![QGIS drag and drop form designer](./qgis-drag-n-drop.webp "QGIS drag and drop form designer")
    
 ## Spacer widget
 <Badge text="since QGIS 3.30" type="tip"/>
@@ -32,10 +32,10 @@ The spacer widget is used in <MerginMapsProject id="documentation/forms-display-
 :::
 
 It can be found in *Available Widgets* in the *Other Widgets* section when using the [Drag and Drop Designer](#qgis-drag-and-drop-designer).
-![QGIS forms Spacer Widget](./qgis-form-spacer-widget.jpg "QGIS Spacer Widget")
+![QGIS forms Spacer Widget](./qgis-form-spacer-widget.webp "QGIS Spacer Widget")
 
 When adding the spacer widget to the form, there is an option to check the **Draw horizontal line** option. Otherwise, a vertical space will be added to the form.
-![QGIS Spacer Widget configuration](./qgis-configure-spacer-widget.jpg "QGIS Spacer Widget configuration")
+![QGIS Spacer Widget configuration](./qgis-configure-spacer-widget.webp "QGIS Spacer Widget configuration")
 
 And this is how the spacer widget looks like in the form in QGIS (left) and in the mobile app (right).
 ![Spacer widget in QGIS and mobile app form](./spacer-widget-forms.webp "Spacer widget in QGIS and mobile app form")

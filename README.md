@@ -22,6 +22,7 @@ Use GitHub Pull Requests to propose changes, we will review and merge your chang
 
  - Create Pull Request to `main` branch
  - If you have changed any anchors/deleted pages atc, update REDIRECTS file
+ - Add images as `webp`, see [Images](#images) below
  - Core Documentation team will review the Pull Request
  - Request will be merged to main and you can check it on [staging deployment](https://dev.merginmaps.com/docs)
  - After repository is tagged, it is going live on [live](https://merginmaps.com/docs)
@@ -49,6 +50,13 @@ docker compose up mm-docs
 ```
 
 The minimum required version of Node.js is 18.
+
+## Images
+
+Images in `src/` must be `webp` (`svg` for vector graphics): export them as `webp`, e.g. from Gimp.
+As a last resort, `png`, `jpg` and `gif` images added in a pull request are converted by the
+[Convert images to WebP](.github/workflows/convert-images.yml) workflow. Please pull the branch afterwards.
+Images in `src/public/` stay `png` because they have fixed public URLs.
 
 ## Translations
 
