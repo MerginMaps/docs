@@ -81,6 +81,7 @@ export default {
            { text: 'Selecting Single or Multiple Values', link: '/layer/value-select/' },
            { text: 'Photos', link: '/layer/photos/' },
            { text: 'Informational Widgets', link: '/layer/info-widgets/' },
+           { text: 'Signature', link: '/layer/signature/' },
         ] },
         { text: 'Default Values',
         collapsed: true,
