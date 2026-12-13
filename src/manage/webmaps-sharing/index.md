@@ -4,10 +4,10 @@ description: Mergin Maps webmaps can be shared using a URL link. You can also em
 outline: deep
 ---
 
-# Sharing and Embedding Webmaps <Badge text="Early access" type="warning"/>
+# Sharing and Embedding Webmaps
 
-::: warning Early access feature
-Map sharing is currently available as an early access feature. If you would like to try it out, ask your workspace admin or owner to enable the map sharing early access program in your [workspace settings](https://app.merginmaps.com/settings). The availability of this feature may change in the future.
+::: tip Early access closed
+Enrolment in the early access program for map sharing has closed. Map sharing and embedding are now part of our subscription plans: see the <MainDomainNameLink id="pricing" desc="pricing page"/> for the plans that include them. Workspaces that joined the early access program keep using these features.
 :::
 
 ## Sharing maps via URL 

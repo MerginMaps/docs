@@ -17,7 +17,7 @@ The code can reference `MerginMaps` global object as:
  - `MerginMaps.getMap()` - the OpenLayers `Map` instance
  - `MerginMaps.getMapElement()` - the map container DOM element
 
-If your project is shared via URL, you can use the URL to access WFS and WMS endpoints in the script like this:
+The script can access the project's WFS and WMS endpoints through its map link. Without [map sharing](../webmaps-sharing/), they work only for signed-in users with access to the project:
  - WFS - `https://app.merginmaps.com/app/ogc/<map_link>?SERVICE=WFS...`
  - WMS - `https://app.merginmaps.com/app/ogc/<map_link>?SERVICE=WMS...`
 
@@ -85,7 +85,7 @@ measure distance and area".]
 Project's layers are served over OGC here:
 - WFS: `${parent.location.origin}/app/ogc/<map_link>?SERVICE=WFS...`
 - WMS: `${parent.location.origin}/app/ogc/<map_link>?SERVICE=WMS...`
-Tip: `<map_link>` is generated only once the map is made public ("Share map" in the UI). If there is no map link, ask me to publish the map first. Read the map-link from the `GET app/projects/<project-id>/map-links` API endpoint.
+Tip: every project has a `<map_link>`, even when the map isn't shared. Read it from the `GET app/projects/<project-id>/map-links` API endpoint. Without map sharing, these URLs work only for signed-in users with access to the project.
 
 ## Guidelines for this environment
 - Build UI with `document.createElement` and set styles via
