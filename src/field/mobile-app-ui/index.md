@@ -85,13 +85,15 @@ The map can be moved by dragging around and zoomed in/out by pinching open/close
 
 ![A project opened in Mergin Maps mobile app](./mobile-app-project-opened.webp "A project opened in Mergin Maps mobile app")
 
-Your location is displayed on the map. Tapping the **location button** in the bottom-right corner of the screen centres the map on your current position and keeps it centred as you move. If you move the map manually, the auto-centre mode turns off automatically. 
+Your location is displayed on the map. Tapping the **location button** in the bottom-right corner of the screen centres the map on your current position and keeps it centred as you move. If you move the map manually, the *auto-centre* mode turns off automatically. 
 
 ![Mergin Maps mobile app centre to current position](./mobile-app-center-to-current-position.webp "Mergin Maps mobile app centre to current position") 
 
 As a preview feature, you can also rotate the map using two fingers. This option can be enabled in [Settings](#general). 
 
-When the map is rotated, a compass appears, showing the current orientation. Tap the **compass button** to realign the map with north. The map can also follow your current direction: tap the **location button** once to centre it to your position, then tap it again.
+When the map is rotated, a compass appears, showing the current orientation. Tap the **compass button** to realign the map with north. 
+
+The map can also follow your current direction: tap the **location button** once to centre it to your position, then tap it again to activate the *follow-direction* mode.
 
 ![Mergin Maps mobile app rotate map](./mobile-app-rotate-map.webp "Mergin Maps mobile app rotate map")
 
