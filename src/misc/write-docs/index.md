@@ -188,6 +188,8 @@ Images must be in `webp` format (vector graphics can stay `svg`): export them fr
 
 Alternatively, you can add `png`, `jpg` or `gif` images: when you open a pull request, they are converted to `webp`, the links are updated and the result is committed to your branch (pull it before you continue working locally). This does not happen for pull requests from a fork; there, please ask a reviewer to do so.
 
+Images in `src/public/` stay `png` because they have fixed public URLs.
+
 Screenshots of **QGIS** should:
 - be taken with the window sized at 1024x768
 - have consistent buttons / toolbars in QGIS
