@@ -93,7 +93,7 @@ Sample map tip content that will show render as HTML page:
 <p><strong>Notes:</strong>[% "notes" %]</p>
 ```
 
-If the map tip does not contain any special marker, it is assumed that the map tip is HTML content. Only a limited subset of HTML is supported - see [Qt documentation](https://doc.qt.io/qt-6/richtext-html-subset.html)
+If the map tip does not contain any special marker, it is assumed that the map tip is HTML content. Only a limited subset of HTML is supported - see [Qt documentation](https://doc.qt.io/qt-6/richtext-html-subset.html).
 
 #### Field values
 Sample map tip content that will show "description" and "time" field values:
