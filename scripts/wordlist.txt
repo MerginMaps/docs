@@ -53,6 +53,7 @@ GDAL
 Geodatabase
 Geodiff
 GeoJSON
+Geomate
 Geomax
 GEOS
 GeoPackage
