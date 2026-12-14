@@ -44,14 +44,14 @@ def slashify(url):
     return path
 
 page_extension = '.md'
-iamge_extensions = ['.jpg', '.png', '.gif', '.xcf', '.svg', '.ico']
+image_extensions = ['.jpg', '.png', '.gif', '.webp', '.xcf', '.svg', '.ico']
 data_extensions = ['.json', '.zip']
 vue_extensions = ['.vue', '.js', '.ts']
 
 deleted_pages = []
 renamed_pages_or_data_files = []
 
-page_and_image_exts = [page_extension].extend(iamge_extensions)
+page_and_image_exts = [page_extension].extend(image_extensions)
 captured_exts = []
 
 with open(input_file, 'r') as inp:
@@ -64,7 +64,7 @@ with open(input_file, 'r') as inp:
                 deleted_pages.append(line_parts[1].strip())
         elif status[0] == 'R':
             old_filename, file_extension = os.path.splitext(line_parts[1])
-            if file_extension.strip() not in iamge_extensions + vue_extensions + data_extensions:
+            if file_extension.strip() not in image_extensions + vue_extensions + data_extensions:
                 renamed_pages_or_data_files.append( (line_parts[1].strip(),line_parts[2].strip()) )
                 if file_extension not in captured_exts:
                     captured_exts.append(file_extension)

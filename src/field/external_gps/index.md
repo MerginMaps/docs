@@ -32,7 +32,7 @@ The height of the GPS antenna can be set in the [**GPS settings**](../mobile-app
 
 If GPS antenna height is set to a non-zero value, it is also displayed next to the GPS accuracy.
 
-![GPS antenna height setup in Mergin Maps mobile app](./mobile-app-gps-antenna-height.jpg "GPS antenna height setup in Mergin Maps mobile app")
+![GPS antenna height setup in Mergin Maps mobile app](./mobile-app-gps-antenna-height.webp "GPS antenna height setup in Mergin Maps mobile app")
 
 :::tip
 GPS antenna height can be recorded during the survey by using the [extra position variable](../../layer/variables/#position-variables) `@position_gps_antenna_height` as a [default value](../../layer/default-values/).
@@ -49,7 +49,7 @@ GPS manufacturer's apps often provide a setup for a NTRIP client, through which 
 
 External GPS receivers report some additional GPS data that are displayed in the **GPS info** panel.
 
-![GPS info from external GPS in Mergin Maps mobile app](./mobile-app-external-gps-info.jpg "GPS info from external GPS in Mergin Maps mobile app") 
+![GPS info from external GPS in Mergin Maps mobile app](./mobile-app-external-gps-info.webp "GPS info from external GPS in Mergin Maps mobile app") 
 
 ### Bluetooth connection (Android only)
 Connecting external GPS receivers via Bluetooth is available only on Android devices.

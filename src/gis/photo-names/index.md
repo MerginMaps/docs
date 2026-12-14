@@ -13,12 +13,12 @@ To use this option, make sure that the [photo widget](../../layer/photos/) of th
 ## Set up custom photo names
 
 1. Open your <MainPlatformNameLink /> project in QGIS and navigate to **Project Properties**
-   ![QGIS Project Properties](../qgis-project-properties.jpg "QGIS Project Properties")
+   ![QGIS Project Properties](../qgis-project-properties.webp "QGIS Project Properties")
 
 2. In the **Mergin Maps** tab, you can see the list of layers and their fields with correctly configured photo attachment widgets.
 
    Select a layer from the list and click on the **Expression builder** icon.
-   ![Mergin Maps QGIS Plugin Custom photo name setup](./plugin-photo-name-available-layers.jpg "Mergin Maps QGIS Plugin Custom photo name setup")
+   ![Mergin Maps QGIS Plugin Custom photo name setup](./plugin-photo-name-available-layers.webp "Mergin Maps QGIS Plugin Custom photo name setup")
  
 3. In the **Expression Dialog** window, enter the expression that should be used as the photo's name. Please, keep in mind [basic recommendations](#best-practice-for-photo-name-expressions) to make sure the naming works as intended.
 
@@ -27,7 +27,7 @@ To use this option, make sure that the [photo widget](../../layer/photos/) of th
    
    Example result is displayed in the **Preview**: `hedges-sarah-230707194052`
    
-   ![QGIS Expression for custom photo name](./plugin-photo-name-expression-builder.jpg "QGIS Expression for custom photo name")
+   ![QGIS Expression for custom photo name](./plugin-photo-name-expression-builder.webp "QGIS Expression for custom photo name")
    
    :::warning Do not use special characters in photo names
    Special characters in photo names can cause synchronisation issues. Therefore, it is not allowed to use characters such as `|?*"<>`.
@@ -39,8 +39,8 @@ To use this option, make sure that the [photo widget](../../layer/photos/) of th
 
    The **Preview** in **Mergin Maps** tab includes the [custom folder for photos](../../layer/photos/#how-to-set-up-a-custom-folder-for-storing-photos), if you have set it up. Otherwise you will see only the sample name of a photo.
   
-   ![Mergin Maps QGIS Plugin photo name setup with custom folder](./plugin-photo-name-format-folder.jpg "Mergin Maps QGIS Plugin photo name setup with custom folder")  
-   ![Mergin Maps QGIS Plugin Custom photo name setup without custom folder](./plugin-photo-name-format.jpg "Mergin Maps QGIS Plugin Custom photo name setup without custom folder")
+   ![Mergin Maps QGIS Plugin photo name setup with custom folder](./plugin-photo-name-format-folder.webp "Mergin Maps QGIS Plugin photo name setup with custom folder")  
+   ![Mergin Maps QGIS Plugin Custom photo name setup without custom folder](./plugin-photo-name-format.webp "Mergin Maps QGIS Plugin Custom photo name setup without custom folder")
 
 ## Best practice for photo name expressions
 There are some tips to keep in mind when creating the expression for your photo name:

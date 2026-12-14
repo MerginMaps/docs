@@ -28,7 +28,7 @@ Prefer a video? Here is a short tutorial about relations:
 
 There are two ways to add features with relations in the <MobileAppNameShort />: using the [relation widget](#referenced-parent-layer-attributes-form-relations-widget) on the parent layer or using the [relation reference widget](#referencing-child-layer-attributes-form-relation-reference-widget) on the child layer:
 
-![Mergin Maps mobile app relation widgets](./mobile-relation-widgets.gif "Mergin Maps mobile app relation widgets")
+![Mergin Maps mobile app relation widgets](./mobile-relation-widgets.webp "Mergin Maps mobile app relation widgets")
 
 As an example, we will use a project <MerginMapsProject id="documentation/forms-relations" /> with two spatial layers: **parks** and **amenities**. One park can have multiple amenities, such as benches, picnic tables, fireplaces or water fountains. Every amenity feature can be located in one park only. Thus, the relation between these layers is one to many (1-*N*): one park to many amenities. 
 
@@ -155,7 +155,7 @@ It works the same in the <MobileAppName/>. You can add a new feature to the refe
 ## Gallery?
 Did you follow these steps and do you see something like this? If the referencing (child) layer is set up with the [Attachment widget](../photos) for photos, the form in the <MobileAppNameShort/> will automatically display a gallery.
 
-![Many photos to a single feature in Mergin Maps mobile app](../photos/mobile-multiple-photos.jpg "Many photos to a single feature in Mergin Maps mobile app")
+![Many photos to a single feature in Mergin Maps mobile app](../photos/mobile-multiple-photos.webp "Many photos to a single feature in Mergin Maps mobile app")
 
 ::: tip 
 To display the [relations widget](#referenced-parent-layer-attributes-form-relations-widget) without the gallery, use `nogallery` in the relation name or label.

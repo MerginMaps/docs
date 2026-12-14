@@ -86,11 +86,11 @@ Webmap extent is defined in QGIS in the **Project Properties**.
 
 When displaying webmaps, <MainPlatformName /> primarily uses the [project full extent](../../gis/features/#project-extent) defined in the **View Settings** tab.
 
-![QGIS set project extent](../../gis/features/qgis-project-extent.jpg "QGIS set project extent")
+![QGIS set project extent](../../gis/features/qgis-project-extent.webp "QGIS set project extent")
 
 If this is not defined, the map extent defaults to the *Advertised extent* from the **QGIS Server** tab. 
 
-![Maps in dashboard extent set in QGIS project](./qgis-project-properties-qgis-server-extent.jpg "Maps in dashboard extent set in QGIS project")
+![Maps in dashboard extent set in QGIS project](./qgis-project-properties-qgis-server-extent.webp "Maps in dashboard extent set in QGIS project")
 
 If there are no extent settings in the QGIS project, <MainPlatformName /> will calculate the extent from layers in the project.
 

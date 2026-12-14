@@ -8,7 +8,7 @@ outline: deep
 
 Custom filters can be added to the <MobileAppNameShort /> to easily filter features displayed on the map and in the [survey layers](../layers/#browsing-features).
 
-![Filtering features in Mergin Maps mobile app](./mobile-filtering.gif "Filtering features in Mergin Maps mobile app")
+![Filtering features in Mergin Maps mobile app](./mobile-filtering.webp "Filtering features in Mergin Maps mobile app")
 
 ::: tip Example project available
 You can explore filtering by cloning our public project <MerginMapsProject id="documentation/filtering" />
