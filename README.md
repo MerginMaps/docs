@@ -22,7 +22,6 @@ Use GitHub Pull Requests to propose changes, we will review and merge your chang
 
  - Create Pull Request to `main` branch
  - If you have changed any anchors/deleted pages atc, update REDIRECTS file
- - Add images as `webp`, see [Images](https://merginmaps.com/docs/misc/write-docs/#images) in the guidelines
  - Core Documentation team will review the Pull Request
  - Request will be merged to main and you can check it on [staging deployment](https://dev.merginmaps.com/docs)
  - After repository is tagged, it is going live on [live](https://merginmaps.com/docs)
