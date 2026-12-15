@@ -193,6 +193,8 @@ To open the **Settings**, tap the **More** button. In Settings, you can find [GP
 
 ### General
 - **Startup behaviour** - choose whether to open the *Recent project* or the *[Project home](#home)* when you launch the <MobileAppNameShort />
+- **Map rotation (preview)**: when enabled, the map can be rotated
+- [Send anonymous usage data](../../misc/telemetry/)
 - **About** - information about the <MobileAppNameShort />
 - **Changelog** - information about new features and changes
 - **Help** - a shortcut to this documentation
