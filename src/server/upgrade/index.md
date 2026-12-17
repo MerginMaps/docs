@@ -22,7 +22,7 @@ The <EnterprisePlatformName /> 2026.11.x does not require any changes to the dat
 
 Perform the migration:
 
-1. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/deployment" desc="deployment folder" /> and open the `/enterprise` folder.
+1. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/deployment" desc="deployment folder" /> and open the `/enterprise` folder.
    ```bash    
     $ cd server/deployment/enterprise
    ```
@@ -35,6 +35,13 @@ Perform the migration:
     - Upgrade `nginx` image version to `nginx/nginx-unprivileged:1.30.7` in `docker-compose.maps.yml`.
 
     These are the most important changes, but the new version may contain other changes too.
+
+3. Compare your environment variables with the `.env.template` file and add any that are missing.
+
+    ```bash
+    # Blocks multiple failed logins from all clients
+    LOGIN_HISTORY_EXCLUDED_USER_AGENTS=
+    ```
 
 ## From 2025.7.x to 2026.11.x (CE) {#migration-guide-from-2025-7-x-to-2026-11-x-ce}
 
@@ -72,7 +79,7 @@ Perform the migration:
     $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
    ```
 
-3. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/deployment" desc="deployment folder" /> and open the `/community` folder.
+3. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/deployment" desc="deployment folder" /> and open the `/community` folder.
    ```bash    
     $ cd server/deployment/community
    ```
@@ -85,12 +92,14 @@ Perform the migration:
 
     These are the most important changes, but the new version may contain other changes too.
 
-5. Double-check that the following environment variable is available and filled in the `.prod.env` environment file. If not, add it.
+5. Double-check that the following environment variables are set in the `.prod.env` environment file. If any are missing, add them.
     ```bash
     # Generate a hash string using the following command (or similar):
     # LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32; echo
     # Add the content to the .prod.env file
     SECURITY_UNLOCK_SALT='<YOUR STRONG HASH>'
+    # Leave this value empty
+    LOGIN_HISTORY_EXCLUDED_USER_AGENTS=
     ```
 
 6. Start up your docker containers
