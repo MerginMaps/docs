@@ -36,6 +36,13 @@ Perform the migration:
 
     These are the most important changes, but the new version may contain other changes too.
 
+3. Compare your environment variables with the `.env.template` file and add any that are missing.
+
+    ```bash
+    # Blocks multiple failed logins from all clients
+    LOGIN_HISTORY_EXCLUDED_USER_AGENTS=
+    ```
+
 ## From 2025.7.x to 2026.11.x (CE) {#migration-guide-from-2025-7-x-to-2026-11-x-ce}
 
 <MigrationType type="CE" />
@@ -85,12 +92,14 @@ Perform the migration:
 
     These are the most important changes, but the new version may contain other changes too.
 
-5. Double-check that the following environment variable is available and filled in the `.prod.env` environment file. If not, add it.
+5. Double-check that the following environment variables are set in the `.prod.env` environment file. If any are missing, add them.
     ```bash
     # Generate a hash string using the following command (or similar):
     # LC_ALL=C tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32; echo
     # Add the content to the .prod.env file
     SECURITY_UNLOCK_SALT='<YOUR STRONG HASH>'
+    # Leave this value empty
+    LOGIN_HISTORY_EXCLUDED_USER_AGENTS=
     ```
 
 6. Start up your docker containers
