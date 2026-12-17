@@ -22,7 +22,7 @@ The <EnterprisePlatformName /> 2026.11.x does not require any changes to the dat
 
 Perform the migration:
 
-1. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/deployment" desc="deployment folder" /> and open the `/enterprise` folder.
+1. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/deployment" desc="deployment folder" /> and open the `/enterprise` folder.
    ```bash    
     $ cd server/deployment/enterprise
    ```
@@ -79,7 +79,7 @@ Perform the migration:
     $ docker compose -f docker-compose.yml down # or similarly, based on your previous deployment
    ```
 
-3. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.11.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/deployment" desc="deployment folder" /> and open the `/community` folder.
+3. Clone or pull the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/" desc="server repository" /> or download the <GitHubRepo id="MerginMaps/server/blob/2026.12.1/deployment" desc="deployment folder" /> and open the `/community` folder.
    ```bash    
     $ cd server/deployment/community
    ```
