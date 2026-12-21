@@ -9,15 +9,15 @@ outline: deep
 
 You can publish your project data via OGC API as *WMS / WMTS*, *WFS* or *OGC API - Features*. This allows other software or web applications to display your data (read-only).
 
-::: tip Early access feature
-OGC API read-only access is one of the early access program features. To use this feature, you must first enable it for your workspace.
+::: tip Early access closed
+Enrolment in the early access program for OGC API has closed. OGC API access now comes with *Embed webmaps* in our subscription plans: see the <MainDomainNameLink id="pricing" desc="pricing page"/> for the plans that include it. Workspaces that joined the early access program keep using it.
 :::
 
-## Enabling OGC API access
+## OGC API access for your workspace {#enabling-ogc-api-access}
 
-As an early access feature, OGC API has to be enabled for your workspace:
+OGC API access has to be included in the subscription plan of your workspace. To check it:
 1. Navigate to the **Settings** tab on the <DashboardShortLink />
-2. Ensure the *OGC API read-only access* feature is enabled
+2. Ensure the *OGC API read-only access* feature shows **Included in your plan** or **Enabled**
 
 ![Enabling OGC API access for Mergin Maps workspace](./dashboard-settings-ogc-api-enabled.webp "Enabling OGC API access for Mergin Maps workspace")
 
@@ -62,7 +62,7 @@ If a published layer contains fields you do not want to publish, navigate to the
 
 ### OGC API for a project 
 
-After enabling OGC API access for your [workspace](#enabling-ogc-api-access), you can enable it for your <MainPlatformName /> projects.
+Once your [workspace](#enabling-ogc-api-access) has OGC API access, you can enable it for your <MainPlatformName /> projects.
 
 1. Go to the **Project** tab on the <DashboardShortLink /> and open your project
 
