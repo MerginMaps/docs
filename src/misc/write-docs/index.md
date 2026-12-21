@@ -33,7 +33,7 @@ git clone git@github.com:MerginMaps/docs.git
 
 ### Start local server
 
-To be able to see your changes interactively, you have to run a local VitePress server. Also, you need to [install yarn](https://yarnpkg.com/getting-started/install).
+To be able to see your changes interactively, you have to run a local VitePress server. Also, you need to [install yarn](https://yarnpkg.com/getting-started/).
 
 Once installed, you can proceed by installing all dependent packages and starting the server:
 
