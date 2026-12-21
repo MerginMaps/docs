@@ -7,7 +7,7 @@ description: HTML and Text widgets are not connected to a specific field of the 
 
 <QGISHelp ver="latest" link="/user_manual/working_with_vector/vector_properties.html#other-widgets" text="QGIS" /> also offers widgets that can be added to the form to display values or text, but are not connected to a specific field of the layer, such as the Text or HTML widget. These widgets are also supported by <MainPlatformName />. 
 
-HTML and Text widgets can be used, e.g., to display instructions in the form. They can include [expressions and field values](#using-expressions-in-text-and-html-widgets) as well. The HTML widget supports various [HTML tags](https://doc.qt.io/qt-6/richtext-html-subset.html#supported-tags), so it can also be used, for instance, to display [online images](../embed-image/), [phone call link](../phone-call-link/) or [open local files](../open-file/).
+HTML and Text widgets can be used, e.g., to display instructions in the form. They can include [expressions and field values](#using-expressions-in-text-and-html-widgets) as well. The HTML widget supports various [HTML tags](https://doc.qt.io/qt-6/richtext-html-subset.html), so it can also be used, for instance, to display [online images](../embed-image/), [phone call link](../phone-call-link/) or [open local files](../open-file/).
 
 |<div style="width:150px"> Widget </div> |Preview in the <MobileAppNameShort />|
 |:---:|:---:|
@@ -29,7 +29,7 @@ To configure the **Text** widget, enter the text you want to display in the form
 ![Text widget in QGIS and in Mergin Maps mobile app attributes form](./form-text-widget.webp "Text widget in QGIS and in Mergin Maps mobile app attributes form")
 
 ## HTML Widget
-The **HTML** widget offers the option to format the text as needed. HTML widget supports these [HTML tags](https://doc.qt.io/qt-6/richtext-html-subset.html#supported-tags).
+The **HTML** widget offers the option to format the text as needed. HTML widget supports these [HTML tags](https://doc.qt.io/qt-6/richtext-html-subset.html).
 
 ![QGIS HTML widget configuration](./qgis-configure-html-widget.webp "QGIS HTML widget configuration")
 
