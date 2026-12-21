@@ -91,11 +91,15 @@ Your location is displayed on the map. Tapping the **location button** in the bo
 
 As a preview feature, you can also rotate the map using two fingers. This option can be enabled in [Settings](#general). 
 
+![Mergin Maps mobile app rotate map](./map-rotation.webp "Mergin Maps mobile app rotate map")
+
 When the map is rotated, a compass appears, showing the current orientation. Tap the **compass button** to realign the map with north. 
 
 The map can also follow your current direction: tap the **location button** once to centre it to your position, then tap it again to activate the *follow-direction* mode.
 
 ![Mergin Maps mobile app rotate map](./mobile-app-rotate-map.webp "Mergin Maps mobile app rotate map")
+
+
 
 ### Exploring features on a map
 Tapping on a feature on the map displays the attributes form.
