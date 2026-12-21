@@ -84,6 +84,7 @@ The ecosystem consist of various components:
    - [Selecting Single or Multiple Values ](./layer/value-select/)
    - [Photos](./layer/photos/)
    - [Informational Widgets](./layer/info-widgets/)
+   - [Signature](./layer/signature/)
 - Default Values
    - [Default Values Setup](./layer/default-values/)
    - [Geotagging](./layer/exif/)
