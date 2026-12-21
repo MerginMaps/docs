@@ -47,6 +47,7 @@ To configure 1-N relations in QGIS (detailed steps can be found in [Relations](.
 2. In the **Relations** tab, select  **Add Relation**
 3. Define the parent and child layers and the fields to link the two layers:
    - **Name** is the name of the relation, e.g. `Inspection`
+   - **Relationship strength** defines what happens when a parent feature is deleted. If you want to preserve linked (child) features, choose *Association*. If referencing (child) features should be deleted with the parent feature, choose *Composition*. 
    - **Referenced (parent)** is the spatial layer `manhole_locations`
    - **Field 1** of the **Referenced (parent)** is the field `Manhole UUID` that contains the **unique** UUID 
    - **Referencing (child)** is the non-spatial layer `inspections`
